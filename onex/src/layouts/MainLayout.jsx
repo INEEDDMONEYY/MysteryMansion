@@ -4,6 +4,7 @@ import Footer from "@/shared/components/Footer";
 import ScrollToTop from "@/shared/components/ScrollToTop";
 import RouteSEO from "@/shared/components/SEO/RouteSEO";
 import SiteBanner from "@/shared/components/SiteBanner";
+import SitePoll from "@/shared/components/SitePoll";
 import NotificationToastHost from "@/shared/components/Notifications/NotificationToastHost";
 
 export default function MainLayout() {
@@ -14,6 +15,7 @@ export default function MainLayout() {
       <NotificationToastHost />
       <Navbar />
       <SiteBanner />
+      <SitePoll />
       <main className="flex-1">
         <Outlet />
       </main>

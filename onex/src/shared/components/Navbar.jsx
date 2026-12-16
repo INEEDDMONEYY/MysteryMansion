@@ -278,16 +278,12 @@ export default function Navbar() {
   return (
     <header className="bg-black text-white flex justify-between items-center px-4 py-3 w-full shadow-md">
       {/* Logo */}
-      <Link to="/home" className="flex items-center gap-2 min-w-0">
+      <Link to="/home" className="flex min-w-0 items-center">
         <img
           src={Logo}
-          alt="Logo"
-          className="h-10 w-auto shrink-0"
+          alt="TopEscortNetwork logo"
+          className="h-8 w-auto shrink-0"
         />
-
-        <span className="text-sm sm:text-base md:text-lg font-semibold tracking-wide whitespace-nowrap">
-          TopEscortNetwork
-        </span>
       </Link>
 
       {/* Navigation Links (desktop) */}

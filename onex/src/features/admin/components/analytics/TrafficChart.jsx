@@ -3,14 +3,16 @@ import { Line } from 'react-chartjs-2';
 import { format } from 'date-fns';
 import { chartOptions } from './chartOptions';
 
-export default function TrafficChart({ data = [], loading }) {
+const PAGE_LINE_COLORS = ['#60a5fa', '#facc15', '#34d399', '#c084fc', '#fb923c'];
+
+export default function TrafficChart({ data = [], topPages = [], loading }) {
   const lineData = {
     labels: data.map((item) => {
       try { return format(new Date(item.date), 'MMM d'); } catch { return item.date; }
     }),
     datasets: [
       {
-        label: 'Site Traffic',
+        label: 'Total Visits',
         data: data.map((item) => item.visits),
         borderColor: '#ec4899',
         backgroundColor: 'rgba(236, 72, 153, 0.12)',
@@ -21,6 +23,16 @@ export default function TrafficChart({ data = [], loading }) {
         pointRadius: 4,
         pointHoverRadius: 6,
       },
+      ...topPages.map((page, index) => ({
+        label: page.pagePath,
+        data: page.dailyVisits,
+        borderColor: PAGE_LINE_COLORS[index],
+        backgroundColor: PAGE_LINE_COLORS[index],
+        tension: 0.4,
+        fill: false,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+      })),
     ],
   };
 

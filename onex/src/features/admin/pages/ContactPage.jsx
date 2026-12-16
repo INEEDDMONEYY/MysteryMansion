@@ -20,7 +20,7 @@ import api from "@/shared/utils/api";
 import { useUser } from "@/context/useUser";
 
 const CONTACT_IMAGE = "/mm-hero.png";
-const SUPPORT_EMAIL = "fantometechnologies@gmail.com";
+const SUPPORT_EMAIL = "topescortnetwork@gmail.com";
 
 const inquiryOptions = [
   {
@@ -36,9 +36,9 @@ const inquiryOptions = [
     icon: Bug,
   },
   {
-    value: "Advertisement",
-    label: "Advertisement",
-    description: "Advertising opportunities and promotional inquiries.",
+    value: "Send Feedback",
+    label: "Send Feedback",
+    description: "Share your thoughts and suggestions about our platform.",
     icon: Megaphone,
   },
   {

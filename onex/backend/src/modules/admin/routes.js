@@ -6,7 +6,12 @@ import {
   updateSettings,
   updateAdminCredentials,
 } from "./controllers/AdminSettingsController.js";
-import { emailUsers } from "./controllers/emailUsersController.js";
+import {
+  emailUsers,
+  previewEmailUsers,
+  parseEmailImageUpload,
+  uploadEmailImage,
+} from "./controllers/emailUsersController.js";
 import adminProfileRouter from "./adminProfile.js";
 import adminUsersRouter from "./adminUsers.js";
 import adminPromoCodesRouter from "./adminPromoCodes.js";import adminCreditRequestsRouter from './adminCreditRequests.js';import adminCreditPackagesRouter from './adminCreditPackages.js';import adminFaqsRouter from './adminFaqs.js';import adminCategoriesRouter from './adminCategories.js';import adminReferralsRouter from './adminReferrals.js';import adminSearchRouter from './adminSearch.js';import adminMilestonesRouter from './adminMilestones.js';
@@ -26,7 +31,9 @@ router.put("/credentials", updateAdminCredentials);
 router.put("/settings/credentials", updateAdminCredentials);   // alias — AdminCredentialsSettings calls this path
 
 /* --- Email Users --- */
+router.post("/email-users/preview", previewEmailUsers);
 router.post("/email-users", emailUsers);
+router.post("/email-users/image", parseEmailImageUpload, uploadEmailImage);
 
 /* --- Admin sub-routers --- */
 router.use("/profile", adminProfileRouter);

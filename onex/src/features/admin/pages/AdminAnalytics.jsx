@@ -9,6 +9,7 @@ import {
   AnalyticsHeader,
   AnalyticsStatCard,
   TrafficChart,
+  HourlyTrafficChart,
   SignupsChart,
   AnalyticsSummary,
 } from '@/features/admin/components/analytics';
@@ -140,7 +141,11 @@ export default function AdminAnalytics() {
       ">
         {/* Traffic chart — spans 2 of 3 columns */}
         <div className="xl:col-span-2">
-          <TrafficChart data={analytics?.traffic} loading={loading} />
+          <TrafficChart
+            data={analytics?.traffic}
+            topPages={analytics?.topPages}
+            loading={loading}
+          />
         </div>
 
         {/* Analytics summary panel — 1 column */}
@@ -152,6 +157,8 @@ export default function AdminAnalytics() {
           />
         </div>
       </div>
+
+      <HourlyTrafficChart data={analytics?.hourlyTraffic} loading={loading} />
 
       {/* ── Signups Chart (full width) ── */}
       <SignupsChart data={analytics?.signups} loading={loading} />

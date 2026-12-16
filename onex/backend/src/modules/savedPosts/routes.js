@@ -2,6 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import { authMiddleware } from '../../common/middleware/authMiddleware.js';
 import cloudinary from '../../common/utils/cloudinary.js';
+import { cloudinaryImageUploadOptions } from '../../common/utils/cloudinaryImage.js';
 import {
   getSavedPosts,
   createSavedPost,
@@ -31,16 +32,16 @@ router.post('/upload', imageUpload.array('images', 5), async (req, res) => {
     const files = req.files || [];
     if (!files.length) return res.status(400).json({ error: 'No images provided.' });
 
-    const uploadToCloud = (buffer) =>
+    const uploadToCloud = (file) =>
       new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
-          { folder: 'saved-posts', resource_type: 'image' },
+          cloudinaryImageUploadOptions(file, { folder: 'saved-posts' }),
           (err, result) => (err ? reject(err) : resolve(result.secure_url))
         );
-        stream.end(buffer);
+        stream.end(file.buffer);
       });
 
-    const urls = await Promise.all(files.map((f) => uploadToCloud(f.buffer)));
+    const urls = await Promise.all(files.map((file) => uploadToCloud(file)));
     res.json({ urls });
   } catch (err) {
     res.status(500).json({ error: err?.message || 'Image upload failed.' });

@@ -8,6 +8,7 @@ import Review from '../../models/Review.js';
 import User from '../../models/User.js';
 import UserMedia from '../../models/UserMedia.js';
 import { serializeAttachments } from '../../models/AttachmentSchema.js';
+import { getBrowserCompatibleImageUrl } from '../../common/utils/cloudinaryImage.js';
 // Registered for populate().
 import '../../models/ForumCategory.js';
 import '../../models/Post.js';
@@ -217,7 +218,11 @@ router.get('/media', async (req, res) => {
     res.json({
       items: items.map((m) => ({
         id: String(m._id),
-        url: m.url,
+        url: getBrowserCompatibleImageUrl({
+          ...m,
+          originalname: m.originalName,
+          mimetype: m.mimeType,
+        }),
         backupUrl: m.backupUrl || '',
         mediaType: m.mediaType,
         thumbnailUrl: m.thumbnailUrl,

@@ -1,5 +1,6 @@
 import AnalyticsEvent from "../../../models/AnalyticsEvent.js";
 import User from "../../../models/User.js";
+import env from "../../../config/env.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ACTIVE_WINDOW_MS = 2 * 60 * 1000; // "active now" = seen in the last 2 minutes
@@ -13,9 +14,12 @@ function categorizeActivity(pagePath = "") {
   return "browsing";
 }
 
-async function getActiveNowStats() {
+async function getActiveNowStats(excludedUserIds = []) {
   const since = new Date(Date.now() - IDLE_WINDOW_MS);
-  const recentEvents = await AnalyticsEvent.find({ occurredAt: { $gte: since } })
+  const recentEvents = await AnalyticsEvent.find({
+    occurredAt: { $gte: since },
+    ...(excludedUserIds.length ? { userId: { $nin: excludedUserIds } } : {}),
+  })
     .select("sessionId pagePath occurredAt")
     .sort({ occurredAt: -1 })
     .lean();
@@ -62,6 +66,11 @@ function toDateKey(date) {
   return d.toISOString().slice(0, 10);
 }
 
+function getAnalyticsPagePath(pagePath) {
+  const path = String(pagePath || "/").split(/[?#]/, 1)[0].trim();
+  return path || "/";
+}
+
 function buildDateBuckets(rangeDays) {
   const out = [];
   const now = new Date();
@@ -82,11 +91,19 @@ export const getAdminAnalytics = async (req, res) => {
     const dateBuckets = buildDateBuckets(rangeDays);
     const trafficByDay = new Map(dateBuckets.map((d) => [d.key, { visits: 0, sessions: new Set() }]));
     const signupsByDay = new Map(dateBuckets.map((d) => [d.key, 0]));
+    const hourlyTraffic = Array.from({ length: 24 }, (_, hour) => ({ hour, pageViews: 0 }));
+    const pageTrafficByPath = new Map();
 
     const trafficQuery = {
       eventType: "page_view",
       occurredAt: { $gte: startDate },
     };
+    const excludedUserIds = (process.env.NODE_ENV || env.NODE_ENV) === "development"
+      ? (await User.find({ role: "admin" }).select("_id").lean()).map((user) => user._id)
+      : [];
+    if (excludedUserIds.length) {
+      trafficQuery.userId = { $nin: excludedUserIds };
+    }
 
     if (activityType === "posts") {
       trafficQuery.pagePath = { $regex: "^/posts|^/post", $options: "i" };
@@ -98,9 +115,13 @@ export const getAdminAnalytics = async (req, res) => {
 
     const [trafficEvents, heartbeatEvents, signupUsers, activeNow] = await Promise.all([
       AnalyticsEvent.find(trafficQuery)
-        .select("occurredAt sessionId")
+        .select("occurredAt sessionId pagePath")
         .lean(),
-      AnalyticsEvent.find({ eventType: "heartbeat", occurredAt: { $gte: startDate } })
+      AnalyticsEvent.find({
+        eventType: "heartbeat",
+        occurredAt: { $gte: startDate },
+        ...(excludedUserIds.length ? { userId: { $nin: excludedUserIds } } : {}),
+      })
         .select("activeSeconds sessionId")
         .lean(),
       User.find({
@@ -110,11 +131,22 @@ export const getAdminAnalytics = async (req, res) => {
       })
         .select("createdAt")
         .lean(),
-      getActiveNowStats(),
+      getActiveNowStats(excludedUserIds),
     ]);
 
     trafficEvents.forEach((event) => {
-      const key = toDateKey(event.occurredAt);
+      const occurredAt = new Date(event.occurredAt);
+      hourlyTraffic[occurredAt.getUTCHours()].pageViews += 1;
+      const key = toDateKey(occurredAt);
+      const pagePath = getAnalyticsPagePath(event.pagePath);
+      let pageTraffic = pageTrafficByPath.get(pagePath);
+      if (!pageTraffic) {
+        pageTraffic = { pagePath, totalVisits: 0, visitsByDay: new Map() };
+        pageTrafficByPath.set(pagePath, pageTraffic);
+      }
+      pageTraffic.totalVisits += 1;
+      pageTraffic.visitsByDay.set(key, (pageTraffic.visitsByDay.get(key) || 0) + 1);
+
       const bucket = trafficByDay.get(key);
       if (!bucket) return;
       bucket.visits += 1;
@@ -148,6 +180,15 @@ export const getAdminAnalytics = async (req, res) => {
       };
     });
 
+    const topPages = [...pageTrafficByPath.values()]
+      .sort((a, b) => b.totalVisits - a.totalVisits || a.pagePath.localeCompare(b.pagePath))
+      .slice(0, 5)
+      .map(({ pagePath, totalVisits, visitsByDay }) => ({
+        pagePath,
+        totalVisits,
+        dailyVisits: dateBuckets.map(({ key }) => visitsByDay.get(key) || 0),
+      }));
+
     const signups = dateBuckets.map(({ key, date }) => ({
       date: date.toISOString(),
       count: signupsByDay.get(key) || 0,
@@ -157,6 +198,8 @@ export const getAdminAnalytics = async (req, res) => {
       success: true,
       data: {
         traffic,
+        topPages,
+        hourlyTraffic,
         signups,
         activeNow,
         session: {

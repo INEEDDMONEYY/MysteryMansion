@@ -16,7 +16,7 @@ export default defineConfig({
     proxy: {
       // All /api/* requests proxy to the local backend (which has /api/auth/* routes natively).
       '/api': {
-        target: 'http://localhost:5020',
+        target: 'http://localhost:5000',
         changeOrigin: true,
         secure: false,
       },

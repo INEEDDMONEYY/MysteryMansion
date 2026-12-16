@@ -38,6 +38,7 @@ import platformUpdatesRoutes from './modules/platformUpdates/routes.js';
 import forgotPasswordRoutes from './modules/auth/forgotPasswordRoutes.js';
 import notificationRoutes from './modules/notifications/routes.js';
 import bannerRoutes from './modules/banners/routes.js';
+import pollRoutes from './modules/polls/routes.js';
 import discountRoutes from './modules/discounts/routes.js';
 import savedPostRoutes from './modules/savedPosts/routes.js';
 import creditsRoutes from './modules/credits/routes.js';
@@ -117,10 +118,7 @@ app.use(cookieParser());
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(env.MONGO_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    await mongoose.connect(env.MONGO_URI);
     console.log('✅ MongoDB connected successfully');
 
     // Start background jobs
@@ -190,6 +188,9 @@ app.use('/api/notifications', notificationRoutes);
 
 // Banner Routes
 app.use('/api/banners', bannerRoutes);
+
+// Poll Routes
+app.use('/api/polls', pollRoutes);
 
 // Discount Routes
 app.use('/api/discounts', discountRoutes);

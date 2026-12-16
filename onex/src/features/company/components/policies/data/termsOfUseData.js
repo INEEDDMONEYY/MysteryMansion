@@ -180,7 +180,7 @@ export const termsOfUseData = {
           type: "email",
           before:
             "For questions or concerns, contact us at",
-          email: "fantometechnologies@gmail.com",
+          email: "topescortnetwork@gmail.com",
         },
       ],
     },

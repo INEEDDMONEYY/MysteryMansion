@@ -22,6 +22,11 @@ import { getLikedPosts } from "../posts/controllers/postLikeController.js";
 import { enforceRestriction } from "../../common/middleware/restrictionMiddleware.js";
 import { authMiddleware } from "../../common/middleware/authMiddleware.js";
 import { allowEmail } from "../../common/utils/emailRateLimiter.js";
+import { sendEmailChangeNotification } from "../../common/services/emailService.js";
+import {
+  cloudinaryImageUploadOptions,
+  getBrowserCompatibleImageUrl,
+} from "../../common/utils/cloudinaryImage.js";
 import { syncRpInBackground } from "../progression/rpEngine.js";
 import {
   NOTIFICATION_PREFERENCE_KEYS,
@@ -38,9 +43,9 @@ const looksLikeEmail = (value = "") => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(
 const upload = multer({ storage: multer.memoryStorage() });
 
 // Helper: upload a Buffer to Cloudinary via upload_stream
-const uploadBufferToCloudinary = (buffer, folder) =>
+const uploadBufferToCloudinary = (buffer, folder, file) =>
   new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream({ folder }, (err, result) => {
+    const stream = cloudinary.uploader.upload_stream(cloudinaryImageUploadOptions(file, { folder }), (err, result) => {
       if (err) return reject(err);
       resolve(result);
     });
@@ -145,6 +150,7 @@ router.post("/update-profile", enforceRestriction("profile:update"), upload.fiel
     }
 
     const body = req.body || {};
+    const previousEmail = req.user.email || "";
     let updateData;
     try {
       updateData = pickProfileUpdates(body);
@@ -219,14 +225,14 @@ router.post("/update-profile", enforceRestriction("profile:update"), upload.fiel
     // ✅ Handle profilePic upload if file is present
     if (profilePicFile) {
       console.log("🔹 [UserRoutes] Uploading profilePic to Cloudinary...");
-      const result = await uploadBufferToCloudinary(profilePicFile.buffer, "profile_pics");
+      const result = await uploadBufferToCloudinary(profilePicFile.buffer, "profile_pics", profilePicFile);
       updateData.profilePic = result.secure_url; // ✅ hosted Cloudinary URL
     }
 
     // ✅ Handle bannerPic upload if file is present
     if (bannerPicFile) {
       console.log("🔹 [UserRoutes] Uploading bannerPic to Cloudinary...");
-      const result = await uploadBufferToCloudinary(bannerPicFile.buffer, "profile_banners");
+      const result = await uploadBufferToCloudinary(bannerPicFile.buffer, "profile_banners", bannerPicFile);
       updateData.bannerPic = result.secure_url;
     }
 
@@ -246,6 +252,17 @@ router.post("/update-profile", enforceRestriction("profile:update"), upload.fiel
     if (!updatedUser) {
       console.error("❌ [UserRoutes] User not found in DB for id:", req.user._id);
       return res.status(404).json({ error: "User not found" });
+    }
+
+    if (updateData.email && updateData.email !== previousEmail.trim().toLowerCase()) {
+      try {
+        await sendEmailChangeNotification({
+          to: updateData.email,
+          username: updatedUser.username,
+        });
+      } catch (emailError) {
+        console.error("❌ Email-change notification failed:", emailError?.message || emailError);
+      }
     }
 
     res.json({ message: "Profile updated successfully", user: updatedUser });
@@ -426,7 +443,11 @@ const mediaUpload = multer({
 
 const serializeMedia = (m) => ({
   _id: String(m._id),
-  url: m.url,
+  url: getBrowserCompatibleImageUrl({
+    ...m,
+    originalname: m.originalName,
+    mimetype: m.mimeType,
+  }),
   backupUrl: m.backupUrl || "",
   mediaType: m.mediaType,
   mimeType: m.mimeType,
@@ -442,7 +463,7 @@ const serializeMedia = (m) => ({
 
 // Images only — videos are stored on Cloudflare R2 because Cloudinary's
 // moderation has been flagging/removing legitimate provider videos.
-const uploadImageToCloudinary = (buffer) =>
+const uploadImageToCloudinary = (buffer, file) =>
   new Promise((resolve, reject) => {
     let settled = false;
     const finish = (fn, value) => {
@@ -451,7 +472,7 @@ const uploadImageToCloudinary = (buffer) =>
       fn(value);
     };
     const uploadStream = cloudinary.uploader.upload_stream(
-      { folder: "user_media", resource_type: "image", timeout: 120000 },
+      cloudinaryImageUploadOptions(file, { folder: "user_media", timeout: 120000 }),
       (err, result) => (err ? finish(reject, err) : finish(resolve, result)),
     );
     // Without these listeners a dropped connection mid-upload surfaces as an
@@ -554,7 +575,7 @@ router.post(
       } else {
         let result = null;
         try {
-          result = await uploadImageToCloudinary(file.buffer);
+          result = await uploadImageToCloudinary(file.buffer, file);
         } catch (err) {
           console.error("⚠️ Cloudinary image upload failed, storing on R2 instead:", err?.message || err);
         }

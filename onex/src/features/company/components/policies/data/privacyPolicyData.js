@@ -150,7 +150,7 @@ export const privacyPolicyData = {
           type: "email",
           before:
             "If you have questions or concerns about this Privacy Policy, contact us at",
-          email: "fantometechnologies@gmail.com",
+          email: "topescortnetwork@gmail.com",
         },
       ],
     },

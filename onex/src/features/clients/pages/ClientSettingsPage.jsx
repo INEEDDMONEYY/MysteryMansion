@@ -276,36 +276,38 @@ export default function ClientSettingsPage({
           </p>
         </div>
 
-        <SettingsCard
-          title="Email Preferences"
-          description="Choose which account updates and notifications you receive by email."
-          icon={Mail}
-        >
-          {emailPreferenceOptions.map((option) => (
-            <PreferenceRow
-              key={option.key}
-              option={option}
-              checked={Boolean(emailPreferences[option.key])}
-              onChange={() => updateEmailPreference(option.key)}
-            />
-          ))}
+        <div id="email-preferences" className="scroll-mt-24">
+          <SettingsCard
+            title="Email Preferences"
+            description="Choose which account updates and notifications you receive by email."
+            icon={Mail}
+          >
+            {emailPreferenceOptions.map((option) => (
+              <PreferenceRow
+                key={option.key}
+                option={option}
+                checked={Boolean(emailPreferences[option.key])}
+                onChange={() => updateEmailPreference(option.key)}
+              />
+            ))}
 
-          <div className="flex flex-col gap-3 border-t border-gray-100 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <p
-              className="text-sm text-gray-500"
-              aria-live="polite"
-            >
-              {emailMessage}
-            </p>
+            <div className="flex flex-col gap-3 border-t border-gray-100 py-5 sm:flex-row sm:items-center sm:justify-between">
+              <p
+                className="text-sm text-gray-500"
+                aria-live="polite"
+              >
+                {emailMessage}
+              </p>
 
-            <SaveButton
-              saving={emailSaving}
-              onClick={handleSaveEmailPreferences}
-            >
-              Save Email Preferences
-            </SaveButton>
-          </div>
-        </SettingsCard>
+              <SaveButton
+                saving={emailSaving}
+                onClick={handleSaveEmailPreferences}
+              >
+                Save Email Preferences
+              </SaveButton>
+            </div>
+          </SettingsCard>
+        </div>
 
         <div id="forum-settings" className="scroll-mt-24">
         <SettingsCard

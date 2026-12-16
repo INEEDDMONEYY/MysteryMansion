@@ -2,6 +2,9 @@
   "name": "mystery-mansion-backend",
   "version": "1.0.0",
   "description": "This a sever for TopEscortNetwork a business dedicated toward making sure sex workers have the safest experience.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -28,6 +31,7 @@
     "mongoose": "^8.18.1",
     "multer": "^2.0.2",
     "resend": "^6.6.0",
+    "sanitize-html": "2.19.0",
     "streamifier": "^0.1.1",
     "uuid": "^13.0.0"
   },

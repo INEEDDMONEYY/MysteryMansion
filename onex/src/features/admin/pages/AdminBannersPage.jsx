@@ -11,13 +11,22 @@ const TYPE_META = {
 };
 
 const EMPTY_FORM = { title: '', message: '', type: 'info', expiresAt: '' };
+const EMPTY_POLL = { question: '', includeYes: false, includeNo: false, customOptions: [] };
 
 export default function AdminBannersPage() {
   const [banners, setBanners]   = useState([]);
   const [loading, setLoading]   = useState(true);
   const [form, setForm]         = useState(EMPTY_FORM);
+  const [pollForm, setPollForm] = useState(EMPTY_POLL);
+  const [polls, setPolls]       = useState([]);
+  const [pollLoading, setPollLoading] = useState(true);
+  const [pollSaving, setPollSaving] = useState(false);
   const [saving, setSaving]     = useState(false);
   const [error, setError]       = useState('');
+  const [pollError, setPollError] = useState('');
+  const pollOptionCount = Number(pollForm.includeYes)
+    + Number(pollForm.includeNo)
+    + pollForm.customOptions.length;
 
   const [serverWarnEnabled, setServerWarnEnabled] = useState(
     () => localStorage.getItem('mm_server_issue_disabled') !== 'true'
@@ -68,7 +77,20 @@ export default function AdminBannersPage() {
     }
   }, []);
 
+  const loadPolls = useCallback(async () => {
+    try {
+      setPollLoading(true);
+      const { data } = await api.get('/polls');
+      setPolls(data?.data || []);
+    } catch {
+      setPollError('Failed to load polls.');
+    } finally {
+      setPollLoading(false);
+    }
+  }, []);
+
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { loadPolls(); }, [loadPolls]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -87,6 +109,55 @@ export default function AdminBannersPage() {
       setError(err?.response?.data?.error || 'Failed to create banner');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleCreatePoll = async (event) => {
+    event.preventDefault();
+    setPollError('');
+    const options = [
+      ...(pollForm.includeYes ? ['Yes'] : []),
+      ...(pollForm.includeNo ? ['No'] : []),
+      ...pollForm.customOptions.map((option) => option.trim()).filter(Boolean),
+    ];
+    if (!pollForm.question.trim()) return setPollError('Poll question is required.');
+    if (options.length < 2 || options.length > 4) {
+      return setPollError('Polls need between 2 and 4 answer options.');
+    }
+    if (new Set(options.map((option) => option.toLowerCase())).size !== options.length) {
+      return setPollError('Poll answer options must be unique.');
+    }
+
+    setPollSaving(true);
+    try {
+      await api.post('/polls', { question: pollForm.question, options });
+      setPollForm(EMPTY_POLL);
+      await loadPolls();
+    } catch (requestError) {
+      setPollError(requestError?.response?.data?.error || 'Failed to create poll.');
+    } finally {
+      setPollSaving(false);
+    }
+  };
+
+  const handleTogglePoll = async (id) => {
+    setPollError('');
+    try {
+      await api.patch(`/polls/${id}/toggle`);
+      await loadPolls();
+    } catch {
+      setPollError('Failed to update poll status.');
+    }
+  };
+
+  const handleDeletePoll = async (id) => {
+    if (!window.confirm('Delete this poll and its votes?')) return;
+    setPollError('');
+    try {
+      await api.delete(`/polls/${id}`);
+      await loadPolls();
+    } catch {
+      setPollError('Failed to delete poll.');
     }
   };
 
@@ -269,6 +340,167 @@ export default function AdminBannersPage() {
             </button>
           </div>
         </form>
+      </div>
+
+      {pollError && (
+        <div className="rounded-xl border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300" role="alert">
+          {pollError}
+        </div>
+      )}
+
+      {/* Polls */}
+      <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-4 sm:p-6">
+        <h2 className="mb-1 text-sm font-semibold text-neutral-300">Create Poll</h2>
+        <p className="mb-4 text-xs text-neutral-500">
+          Polls are separate from announcement banners and appear in the public poll area.
+        </p>
+        <form onSubmit={handleCreatePoll} className="space-y-4">
+          <div>
+            <label htmlFor="poll-question" className="mb-1 block text-xs text-neutral-400">
+              Question *
+            </label>
+            <input
+              id="poll-question"
+              required
+              maxLength={300}
+              value={pollForm.question}
+              onChange={(event) => setPollForm((current) => ({ ...current, question: event.target.value }))}
+              placeholder="Ask your community a question"
+              className="w-full rounded-xl border border-neutral-700 bg-neutral-800 px-3 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-pink-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <p className="mb-2 text-xs text-neutral-400">Select or enter 2–4 answer options</p>
+            <div className="mb-3 flex flex-wrap gap-4">
+              {[
+                { key: 'includeYes', label: 'Yes' },
+                { key: 'includeNo', label: 'No' },
+              ].map(({ key, label }) => (
+                <label key={key} className="flex items-center gap-2 text-sm text-neutral-200">
+                  <input
+                    type="checkbox"
+                    checked={pollForm[key]}
+                    disabled={!pollForm[key] && pollOptionCount >= 4}
+                    onChange={(event) => setPollForm((current) => ({ ...current, [key]: event.target.checked }))}
+                    className="accent-pink-500"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <div className="space-y-2">
+              {pollForm.customOptions.map((option, index) => (
+                <div key={index} className="flex gap-2">
+                  <input
+                    required
+                    maxLength={80}
+                    value={option}
+                    onChange={(event) => setPollForm((current) => ({
+                      ...current,
+                      customOptions: current.customOptions.map((value, optionIndex) => (
+                        optionIndex === index ? event.target.value : value
+                      )),
+                    }))}
+                    placeholder={`Custom answer ${index + 1}`}
+                    className="min-w-0 flex-1 rounded-xl border border-neutral-700 bg-neutral-800 px-3 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-pink-500 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPollForm((current) => ({
+                      ...current,
+                      customOptions: current.customOptions.filter((_, optionIndex) => optionIndex !== index),
+                    }))}
+                    aria-label={`Remove custom answer ${index + 1}`}
+                    className="rounded-lg px-3 text-neutral-400 hover:bg-neutral-700 hover:text-white"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                disabled={pollOptionCount >= 4}
+                onClick={() => setPollForm((current) => ({
+                  ...current,
+                  customOptions: [...current.customOptions, ''],
+                }))}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-pink-300 hover:bg-pink-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Plus size={14} />
+                Add custom answer
+              </button>
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={pollSaving}
+              className="flex items-center gap-2 rounded-xl bg-pink-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-pink-700 disabled:opacity-60"
+            >
+              <Plus size={15} />
+              {pollSaving ? 'Creating…' : 'Create Poll'}
+            </button>
+          </div>
+        </form>
+
+        <div className="mt-8 border-t border-neutral-800 pt-5">
+          <h3 className="mb-4 text-sm font-semibold text-neutral-300">All Polls ({polls.length})</h3>
+          {pollLoading ? (
+            <BrandLoader size="sm" tone="dark" />
+          ) : polls.length === 0 ? (
+            <p className="py-5 text-center text-sm text-neutral-600">No polls yet. Create one above.</p>
+          ) : (
+            <div className="space-y-3">
+              {polls.map((poll) => (
+                <div
+                  key={poll._id}
+                  className={`rounded-xl border border-neutral-800 bg-neutral-800/60 p-4 ${!poll.active ? 'opacity-55' : ''}`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-white">{poll.question}</p>
+                      <p className="mt-1 text-xs text-neutral-400">
+                        {poll.totalVotes} {poll.totalVotes === 1 ? 'vote' : 'votes'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePoll(poll._id)}
+                        className="flex items-center gap-1.5 text-xs text-neutral-400 transition-colors hover:text-white"
+                        title={poll.active ? 'Deactivate poll' : 'Activate poll'}
+                      >
+                        {poll.active
+                          ? <ToggleRight size={18} className="text-emerald-400" />
+                          : <ToggleLeft size={18} className="text-neutral-500" />}
+                        {poll.active ? 'Active' : 'Inactive'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePoll(poll._id)}
+                        className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-red-900/40 hover:text-red-400"
+                        title="Delete poll"
+                        aria-label={`Delete poll: ${poll.question}`}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {poll.options.map((option, index) => (
+                      <div key={`${option}-${index}`} className="flex justify-between rounded-lg bg-neutral-900 px-3 py-2 text-xs">
+                        <span className="text-neutral-300">{option}</span>
+                        <span className="text-neutral-500">{poll.voteCounts?.[index] || 0}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Banner List */}

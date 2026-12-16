@@ -22,6 +22,7 @@ import { consumeBoost, notifyBoostApplied } from '../../membership/membershipSer
 import { BOOST_DURATION_MS } from '../../membership/membershipCatalog.js';
 import { orderBoostedFirst } from '../postBoost.js';
 import { detectMediaKind } from '../mediaKind.js';
+import { cloudinaryImageUploadOptions } from '../../../common/utils/cloudinaryImage.js';
 
 // Maps the account-level gender (set on the user's profile) to the post-level
 // gender enum, used as a fallback when a post itself doesn't specify one.
@@ -170,12 +171,10 @@ export async function createPost(req, res) {
 
         return new Promise((resolve, reject) => {
           const stream = cloudinary.uploader.upload_stream(
-            {
+            cloudinaryImageUploadOptions(file, {
               folder: 'posts',
               resource_type: 'auto',
-              // HEIC/HEIF (iPhone) isn't viewable in most browsers; store as JPEG.
-              ...(/\.hei[cf]$/i.test(file.originalname || '') || /hei[cf]/i.test(file.mimetype || '') ? { format: 'jpg' } : {}),
-            },
+            }),
             async (error, result) => {
               if (error) return reject(error);
               const backup = await uploadBackupCopy({
@@ -622,7 +621,7 @@ export async function restorePostMedia(req, res) {
     } else {
       const uploadResult = await new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
-          { folder: 'posts', resource_type: 'auto' },
+          cloudinaryImageUploadOptions(req.file, { folder: 'posts', resource_type: 'auto' }),
           (error, result) => (error ? reject(error) : resolve(result))
         );
         stream.on('error', reject);

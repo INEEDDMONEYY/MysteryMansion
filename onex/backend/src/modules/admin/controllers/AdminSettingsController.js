@@ -8,6 +8,7 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 import { getAdminAnalytics } from "./adminAnalyticsController.js";
+import { cloudinaryImageUploadOptions } from "../../../common/utils/cloudinaryImage.js";
 
 export { getAdminAnalytics };
 
@@ -552,12 +553,12 @@ export const uploadProfilePicture = async (req, res) => {
 
     // Upload to Cloudinary using the file buffer
     const uploadStream = cloudinary.uploader.upload_stream(
-      {
+      cloudinaryImageUploadOptions(req.file, {
         folder: "mystery-mansion/profiles",
         public_id: `admin_${adminId}_profile`,
         overwrite: true,
         resource_type: "auto",
-      },
+      }),
       async (error, result) => {
         if (responseSent) return; // Prevent double response
         responseSent = true;
