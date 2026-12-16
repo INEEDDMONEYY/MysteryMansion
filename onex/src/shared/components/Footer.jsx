@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import Logo from "@/assets/logos/ten-logo.svg";
 import Partners from "/fantome.png";
-import { FEATURE_FLAGS } from "@/config/featureFlags";
 
 const headingClass =
   "text-pink-500 uppercase font-semibold tracking-widest";
@@ -142,8 +141,7 @@ export default function Footer() {
               </a>
             </FooterSection>
 
-            {FEATURE_FLAGS.ENABLE_FOLLOW_US && (
-              <div className="flex flex-col items-start gap-3">
+            <div className="hidden flex-col items-start gap-3 md:flex">
                 <h3
                   style={{ letterSpacing: "0.12em", fontSize: "0.65rem" }}
                   className={headingClass}
@@ -151,25 +149,33 @@ export default function Footer() {
                   Follow Us
                 </h3>
 
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-                  <span className="cursor-pointer transition-colors hover:text-pink-400">
+                <div className={linkClass + " flex gap-4"}>
+                  <a
+                    href="https://bsky.app/profile/topescortnetwork.bsky.social"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-sky-400"
+                  >
+                    Bluesky
+                  </a>
+                  <a
+                    href="https://x.com/TopEscortNW"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-white"
+                  >
+                    X
+                  </a>
+                  <a
+                    href="https://www.instagram.com/topescortnetwork/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-pink-400"
+                  >
                     Instagram
-                  </span>
-
-                  <span className="text-gray-700">·</span>
-
-                  <span className="cursor-pointer transition-colors hover:text-pink-400">
-                    Twitter
-                  </span>
-
-                  <span className="text-gray-700">·</span>
-
-                  <span className="cursor-pointer transition-colors hover:text-pink-400">
-                    LinkedIn
-                  </span>
+                  </a>
                 </div>
               </div>
-            )}
           </div>
         </div>
 

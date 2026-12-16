@@ -21,6 +21,9 @@ import {
   Search,
   Rocket,
   WalletCards,
+  Cloud,
+  Twitter,
+  Instagram,
 } from "lucide-react";
 
 export default function Navbar() {
@@ -285,6 +288,42 @@ export default function Navbar() {
           className="h-8 w-auto shrink-0"
         />
       </Link>
+
+      <nav className="ml-auto flex items-center gap-2 sm:gap-3 md:hidden" aria-label="Social media">
+        <a
+          href="https://bsky.app/profile/topescortnetwork.bsky.social"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="TopEscortNetwork on Bluesky"
+          title="Bluesky"
+          className="flex items-center gap-1 text-[10px] text-neutral-300 transition-colors hover:text-sky-400"
+        >
+          <Cloud size={16} />
+          <span>Bluesky</span>
+        </a>
+        <a
+          href="https://x.com/TopEscortNW"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="TopEscortNetwork on X"
+          title="X"
+          className="flex items-center gap-1 text-[10px] text-neutral-300 transition-colors hover:text-white"
+        >
+          <Twitter size={16} />
+          <span>X</span>
+        </a>
+        <a
+          href="https://www.instagram.com/topescortnetwork/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="TopEscortNetwork on Instagram"
+          title="Instagram"
+          className="flex items-center gap-1 text-[10px] text-neutral-300 transition-colors hover:text-pink-400"
+        >
+          <Instagram size={16} />
+          <span>Instagram</span>
+        </a>
+      </nav>
 
       {/* Navigation Links (desktop) */}
       <nav className="nav-items hidden md:flex gap-5 items-center">
