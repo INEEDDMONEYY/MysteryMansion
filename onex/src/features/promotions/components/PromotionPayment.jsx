@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ShieldCheck, Copy, CheckCircle } from "lucide-react";
 
 export default function PromotionPayment() {
-  const cashTag = "$MysteryyyMansion";
+  const cashTag = "$TopEscortNetwork";
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -91,7 +91,7 @@ export default function PromotionPayment() {
                   href="mailto:fantometechnologies@gmail.com"
                   className="font-medium text-blue-600 underline underline-offset-2 hover:text-blue-700"
                 >
-                  fantometechnologies@gmail.com
+                  topescortnetwork@gmail.com
                 </a>
                 . Please allow up to 3-5 minutes for processing after we receive your payment confirmation.
             </li>

@@ -75,7 +75,7 @@ function PackageCard({ pkg, onSelect, selected }) {
   );
 }
 
-const CASHAPP_TAG = "$MysteryyyMansion";
+const CASHAPP_TAG = "$TopEscortNetwork";
 
 function PaymentInfoCard() {
   const [copied, setCopied] = useState(false);
