@@ -38,7 +38,7 @@ export default function ClientLayout() {
   }, [user?._id]);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-100">
+    <div className="flex h-screen h-dvh overflow-hidden bg-slate-100">
       <ScrollToTop />
       <RouteSEO />
       <NotificationToastHost />

@@ -56,6 +56,7 @@ import progressionRoutes from './modules/progression/routes.js';
 import flagRoutes from './modules/flags/routes.js';
 import contactRoutes from './modules/contact/routes.js';
 import searchRoutes from './modules/search/routes.js';
+import advertisementRoutes from './modules/advertisements/routes.js';
 
 // Utilities
 import { startPromoExpiryReminderJob } from './common/utils/promoExpiryReminderJob.js';
@@ -81,6 +82,7 @@ const app = express();
 // CORS Configuration
 const ALLOWED_ORIGINS = new Set([
   env.CLIENT_URL,
+  'https://topescortnetwork.com',
   'https://www.topescortnetwork.com',
   'http://localhost:5173',
   'http://localhost:5174',
@@ -221,6 +223,7 @@ app.use('/api/contact', contactRoutes);
 
 // Search analytics (popular searches)
 app.use('/api/search', searchRoutes);
+app.use('/api/advertisements', advertisementRoutes);
 /**
  * ==========================================
  * STATIC FILES & PUBLIC ROUTES

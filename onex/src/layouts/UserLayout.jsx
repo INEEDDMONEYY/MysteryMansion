@@ -55,7 +55,7 @@ export default function UserLayout() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-screen h-dvh overflow-hidden bg-gray-50">
       <ScrollToTop />
       <RouteSEO />
       <NotificationToastHost />

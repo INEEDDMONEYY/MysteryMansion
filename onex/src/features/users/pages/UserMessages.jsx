@@ -110,7 +110,7 @@ export default function UserMessages() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-64px)] overflow-hidden bg-gray-50 -m-4 md:-m-6">
+    <div className="flex h-[calc(100vh-64px)] h-[calc(100dvh-64px)] overflow-hidden bg-gray-50 -m-4 md:-m-6">
 
       {/* Conversation list */}
       <div className={`w-full md:w-80 lg:w-96 shrink-0 flex flex-col md:border-r md:border-gray-200 ${mobileView === "chat" ? "hidden md:flex" : "flex"}`}>

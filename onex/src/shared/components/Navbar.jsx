@@ -394,7 +394,7 @@ export default function Navbar() {
       {/* Floating bottom navigation (mobile only) */}
       <nav className="md:hidden fixed inset-x-0 bottom-0 z-50">
         <ul
-          className={`grid items-center bg-gradient-to-r from-white to-pink-200 shadow-lg px-2 py-2 ${
+          className={`grid items-center bg-gradient-to-r from-white to-pink-200 shadow-lg px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] ${
             { 4: "grid-cols-4", 5: "grid-cols-5" }[
               mobileNavItems.length
             ] || "grid-cols-5"

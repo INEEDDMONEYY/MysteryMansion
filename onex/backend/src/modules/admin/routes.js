@@ -19,6 +19,7 @@ import adminFlagsRouter from './adminFlags.js';
 import adminCreditEarnRulesRouter from './adminCreditEarnRules.js';
 import adminProfileDataRouter from './adminProfileData.js';
 import adminContactInquiriesRouter from './adminContactInquiries.js';
+import adminAdvertisementsRouter from './adminAdvertisements.js';
 const router = express.Router();
 
 /* --- Settings --- */
@@ -43,4 +44,5 @@ router.use('/flags', adminFlagsRouter);
 router.use('/credit-earn-rules', adminCreditEarnRulesRouter);
 router.use('/profile-data', adminProfileDataRouter);
 router.use('/contact-inquiries', adminContactInquiriesRouter);
+router.use('/advertisements', adminAdvertisementsRouter);
 export default router;

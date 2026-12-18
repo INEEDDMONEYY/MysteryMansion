@@ -111,6 +111,7 @@ const AdminSettings = lazy(() => import("@/features/admin/pages/AdminSettings"))
 const AdminCreateUserForm = lazy(() => import("@/features/admin/pages/AdminCreateUserForm"));
 const AdminNotifications = lazy(() => import("@/features/admin/pages/AdminNotificationsPage"));
 const AdminBanners = lazy(() => import("@/features/admin/pages/AdminBannersPage"));
+const AdminAdvertisements = lazy(() => import("@/features/admin/pages/AdminAdvertisementsPage"));
 const AdminDiscounts = lazy(() => import("@/features/admin/pages/AdminDiscountsPage"));
 const AdminEmailUsers = lazy(() => import("@/features/admin/pages/AdminEmailUsersPage"));
 const AdminCreditRequests = lazy(() => import("@/features/admin/pages/AdminCreditRequestsPage"));
@@ -268,6 +269,7 @@ const router = createBrowserRouter([
           { path: "/admin/create-user", element: <AdminCreateUserForm /> },
           { path: "/admin/notifications", element: <AdminNotifications /> },
           { path: "/admin/banners", element: <AdminBanners /> },
+          { path: "/admin/advertisements", element: <AdminAdvertisements /> },
           { path: "/admin/discounts", element: <AdminDiscounts /> },
           { path: "/admin/email-users", element: <AdminEmailUsers /> },
           { path: "/admin/credit-requests", element: <AdminCreditRequests /> },

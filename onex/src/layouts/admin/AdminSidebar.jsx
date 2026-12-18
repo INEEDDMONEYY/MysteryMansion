@@ -21,6 +21,7 @@ import {
   BookPlus,
   Flag,
   Inbox,
+  Image,
 } from 'lucide-react';
 import { useUser } from '@/context/useUser';
 
@@ -28,6 +29,7 @@ const ADMIN_NAV = [
   { to: '/admin',                 label: 'Dashboard',    icon: Home,      end: true },
   { to: '/admin/analytics',       label: 'Analytics',    icon: BarChart2 },
   { to: '/admin/banners',         label: 'Banners',      icon: Megaphone },
+  { to: '/admin/advertisements', label: 'Advertisements', icon: Image },
   { to: '/admin/categories',      label: 'Categories',      icon: Tag },
   { to: '/admin/contact-inquiries', label: 'Contact Inquiries', icon: Inbox },
   { to: '/admin/credit-requests', label: 'Credit Requests', icon: Coins },
@@ -86,7 +88,7 @@ export default function AdminSidebar({
       <aside
         className={`
           fixed top-0 left-0 z-50
-          h-screen
+          h-screen h-dvh
           w-[280px]
           bg-neutral-950
           border-r border-neutral-800

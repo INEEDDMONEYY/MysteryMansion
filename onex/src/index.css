@@ -43,6 +43,12 @@ body {
   padding: 0;
 }
 
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+}
+
 /*
   Suppress the browser's native image hover toolbar (Chrome's "..." popup
   offering "Search image", "Save image", etc.) and right-click context menu
@@ -51,6 +57,7 @@ body {
   -webkit-user-drag prevents drag-to-reverse-image-search.
 */
 img {
+  max-width: 100%;
   -webkit-user-drag: none;
   user-drag: none;
   -webkit-user-select: none;

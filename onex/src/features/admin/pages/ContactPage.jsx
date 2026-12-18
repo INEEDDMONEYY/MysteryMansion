@@ -36,8 +36,8 @@ const inquiryOptions = [
     icon: Bug,
   },
   {
-    value: "Send Feedback",
-    label: "Send Feedback",
+    value: "Share Feedback",
+    label: "Share Feedback",
     description: "Share your thoughts and suggestions about our platform.",
     icon: Megaphone,
   },

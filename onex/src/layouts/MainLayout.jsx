@@ -9,7 +9,7 @@ import NotificationToastHost from "@/shared/components/Notifications/Notificatio
 
 export default function MainLayout() {
   return (
-    <div className="min-h-screen bg-neutral-950 flex flex-col">
+    <div className="min-h-screen min-h-dvh bg-neutral-950 flex flex-col">
       <ScrollToTop />
       <RouteSEO />
       <NotificationToastHost />

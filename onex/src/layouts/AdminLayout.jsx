@@ -30,7 +30,7 @@ export default function AdminLayout() {
   const pageTitle = rawSegment.charAt(0).toUpperCase() + rawSegment.slice(1).replace(/-/g, ' ');
 
   return (
-    <div className="flex h-screen overflow-hidden bg-neutral-950">
+    <div className="flex h-screen h-dvh overflow-hidden bg-neutral-950">
       <ScrollToTop />
       <RouteSEO />
       <NotificationToastHost />

@@ -24,8 +24,10 @@ import { useServerReady } from "@/context/ServerReadyContext";
 import HomeCategorySelector from "./HomeCategorySelector";
 import HomeSearch from "./HomeSearch";
 import HomeFilterModal from "./HomeFilterModal";
+import AdvertisementSlot from "@/shared/components/AdvertisementSlot";
 
 const POSTS_PER_PAGE = 20;
+const SHOW_HOMEPAGE_POPULAR_WIDGETS = false;
 
 // Windowed page-number list with "..." gaps, e.g. [1, "...", 4, 5, 6, "...", 10].
 const getPageNumbers = (current, total) => {
@@ -226,66 +228,73 @@ function PopularSearches({ onSelect }) {
   ));
 }
 
-function HomeSidebar({ popularProviders = [], onSearch }) {
+function HomeSidebar({ popularProviders = [], onSearch, advertisement }) {
   return (
     <aside className="hidden flex-col gap-5 xl:flex">
-      <div className="relative overflow-hidden rounded-3xl p-[2px]">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[-100%] animate-[spin_5s_linear_infinite] bg-[conic-gradient(from_0deg,#fce7f3,#ec4899,#be185d,#e11d48,#f472b6,#c026d3,#fce7f3)]"
-        />
+      <AdvertisementSlot advertisement={advertisement} placement="sidebar" />
 
-        <div className="relative rounded-[22px] bg-white/95 p-6">
-          <h3 className="mb-6 text-lg font-semibold text-gray-900">
-            Popular Providers
-          </h3>
+      {SHOW_HOMEPAGE_POPULAR_WIDGETS && (
+        <>
+          <div className="relative overflow-hidden rounded-3xl p-[2px]">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[-100%] animate-[spin_5s_linear_infinite] bg-[conic-gradient(from_0deg,#fce7f3,#ec4899,#be185d,#e11d48,#f472b6,#c026d3,#fce7f3)]"
+            />
 
-          <div className="grid grid-cols-3 gap-5">
-            {popularProviders
-              .slice(0, 6)
-              .map((provider) => (
-                <div
-                  key={provider._id}
-                  className="flex flex-col items-center"
-                >
-                  <img
-                    src={
-                      provider.profilePic ||
-                      "/default-avatar.png"
-                    }
-                    alt={provider.username}
-                    className="h-14 w-14 rounded-full border border-pink-100 object-cover"
-                  />
+            <div className="relative rounded-[22px] bg-white/95 p-6">
+              <h3 className="mb-6 text-lg font-semibold text-gray-900">
+                Popular Providers
+              </h3>
 
-                  <p className="mt-2 w-full truncate text-center text-xs text-gray-500">
-                    {provider.username}
-                  </p>
-                </div>
-              ))}
+              <div className="grid grid-cols-3 gap-5">
+                {popularProviders
+                  .slice(0, 6)
+                  .map((provider) => (
+                    <div
+                      key={provider._id}
+                      className="flex flex-col items-center"
+                    >
+                      <img
+                        src={
+                          provider.profilePic ||
+                          "/default-avatar.png"
+                        }
+                        alt={provider.username}
+                        className="h-14 w-14 rounded-full border border-pink-100 object-cover"
+                      />
+
+                      <p className="mt-2 w-full truncate text-center text-xs text-gray-500">
+                        {provider.username}
+                      </p>
+                    </div>
+                  ))}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div className="relative overflow-hidden rounded-3xl p-[2px]">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[-100%] animate-[spin_5s_linear_infinite_1.5s] bg-[conic-gradient(from_180deg,#fce7f3,#ec4899,#be185d,#e11d48,#f472b6,#c026d3,#fce7f3)]"
-        />
+          <div className="relative overflow-hidden rounded-3xl p-[2px]">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[-100%] animate-[spin_5s_linear_infinite_1.5s] bg-[conic-gradient(from_180deg,#fce7f3,#ec4899,#be185d,#e11d48,#f472b6,#c026d3,#fce7f3)]"
+            />
 
-        <div className="relative rounded-[22px] bg-white/95 p-6">
-          <h3 className="mb-6 text-lg font-semibold text-gray-900">
-            Popular Searches
-          </h3>
+            <div className="relative rounded-[22px] bg-white/95 p-6">
+              <h3 className="mb-6 text-lg font-semibold text-gray-900">
+                Popular Searches
+              </h3>
 
-          <PopularSearches onSelect={onSearch} />
-        </div>
-      </div>
+              <PopularSearches onSelect={onSearch} />
+            </div>
+          </div>
+        </>
+      )}
     </aside>
   );
 }
 
 export default function HomeContent({
   user: pageUser = null,
+  sidebarAdvertisement = null,
 }) {
   const serverReady = useServerReady();
 
@@ -1124,7 +1133,12 @@ export default function HomeContent({
               popularProviders
             }
             onSearch={handlePopularSearch}
+            advertisement={sidebarAdvertisement}
           />
+        </div>
+
+        <div className="mt-8 xl:hidden">
+          <AdvertisementSlot advertisement={sidebarAdvertisement} placement="sidebar" />
         </div>
 
         {FEATURE_FLAGS.ENABLE_ONBOARDING &&
