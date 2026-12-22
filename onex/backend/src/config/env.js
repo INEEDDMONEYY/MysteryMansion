@@ -51,11 +51,11 @@ const env = {
   // bucket URL or custom domain), no trailing slash.
   BACKUP_STORAGE_PUBLIC_URL_BASE: (process.env.BACKUP_STORAGE_PUBLIC_URL_BASE || "").replace(/\/+$/, ""),
 
-  // ✉️ Email (Unosend)
+  // ✉️ Primary email provider (Unosend), with Cloudflare as automatic fallback.
   UNOSEND_API_KEY: process.env.UNOSEND_API_KEY,
   CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN,
   CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID,
-  // ✉️ Backup email (Mailgun) — used automatically when Unosend fails.
+  // ✉️ Legacy Mailgun provider — available only when explicitly selected.
   // MAILGUN_DOMAIN defaults to the From address domain; set MAILGUN_REGION=eu
   // for EU-hosted Mailgun domains.
   MAILGUN_API_KEY: process.env.MAILGUN_API_KEY,

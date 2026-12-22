@@ -22,19 +22,23 @@ This folder handles all backend logic.
 
 ## Transactional email
 
-Set `CLOUDFLARE_API_TOKEN` (with Email Sending permission) and
-`CLOUDFLARE_ACCOUNT_ID` in the backend environment. Cloudflare becomes the
-primary sender for every email template; existing admin and recipient
-preferences still apply. The sending domain must be enabled in Cloudflare
-Email Sending, not just Email Routing. Arbitrary-recipient sending requires
-Workers Paid; verified destination addresses can be used on the free plan.
+Set `UNOSEND_API_KEY` and the Cloudflare fallback credentials
+(`CLOUDFLARE_API_TOKEN` with Email Sending permission and
+`CLOUDFLARE_ACCOUNT_ID`) in the backend environment. Unosend is tried first
+for every email; if it fails, Cloudflare is used when configured. Existing
+admin and recipient preferences still apply. The sending domain must be
+enabled in Cloudflare Email Sending, not just Email Routing.
+Arbitrary-recipient sending requires Workers Paid; verified destination
+addresses can be used on the free plan.
 
-Run `node scripts/testEmail.js welcome-provider --cloudflare` from this folder
-to send to the default test inbox. Delivered and queued recipients are reported
-separately; permanent bounces and API failures throw rather than report success.
-Cloudflare failures are not retried through the legacy providers, avoiding
-duplicate sends after an ambiguous timeout. Without a Cloudflare token, the
-legacy Unosend/Mailgun path remains available.
+Run `node scripts/testEmail.js welcome-provider` from this folder to test the
+default Unosend-first route to the test inbox. Add `--cloudflare` to test
+Cloudflare directly. Delivered and queued recipients are reported separately;
+permanent bounces and API failures throw rather than report success. The
+Cloudflare fallback is attempted only after an Unosend error and when Cloudflare
+credentials are configured; if the request outcome is ambiguous, fallback may
+result in a duplicate message. Mailgun remains available only when explicitly
+selected with `EMAIL_FORCE_PROVIDER=mailgun`.
 
 ## Forum thread follows
 
@@ -75,7 +79,7 @@ legacy Unosend/Mailgun path remains available.
   threads whose in-app bells are muted. Archived threads and deleted replies
   are excluded. No new activity means no email; at most 20 discussions are
   listed with an overflow count.
-- Digests use the shared email sender (Cloudflare when configured) and admin
+- Digests use the shared email sender (Unosend first, Cloudflare on failure) and admin
   email switch. Digest frequency is an independent email opt-out, rather than
   the promotional or account-engagement email toggle. Changing cadence starts
   a new window; saving unchanged settings does not reset the window.
@@ -83,7 +87,8 @@ legacy Unosend/Mailgun path remains available.
   sends and survive restarts. Failures/admin skips retain the watermark and
   defer another attempt for an hour. Delivery is at-least-once: a crash after
   provider acceptance but before recording success, or an ambiguous timeout,
-  can still cause a later duplicate. No cross-provider retry occurs.
+  can still cause a later duplicate, including when a failed Unosend attempt
+  falls back to Cloudflare and the original request had an ambiguous outcome.
 - Test the template with `node scripts/testEmail.js forum-digest --cloudflare`;
   this sends sample content to the default test inbox, not a real discussion.
 

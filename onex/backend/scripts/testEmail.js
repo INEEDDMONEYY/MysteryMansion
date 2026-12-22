@@ -1,5 +1,5 @@
 /**
- * Test script — sends emails through the configured provider (Cloudflare primary).
+ * Test script — sends emails through the configured provider (Unosend primary).
  * All test emails default to the verified test inbox unless an address is given.
  *
  * Usage:
@@ -7,7 +7,7 @@
  *   node scripts/testEmail.js                             # welcome-provider → test inbox
  *   node scripts/testEmail.js someonetothinkabout@gmail.com milestone
  *   node scripts/testEmail.js all                         # sends every type to the test inbox
- *   node scripts/testEmail.js milestone --mailgun         # send through the Mailgun backup only
+ *   EMAIL_FORCE_PROVIDER=mailgun node scripts/testEmail.js milestone # Mailgun only
  *   node scripts/testEmail.js welcome-provider --cloudflare # Cloudflare only
  *
  * Types:

@@ -8,7 +8,7 @@ const PROVIDER_TIMEOUT_MS = 10_000;
 export const FROM_ADDRESS = 'TopEscortNetwork <no-reply@topescortnetwork.com>';
 
 /**
- * Send a transactional email via Cloudflare when configured.
+ * Send a transactional email via Unosend, falling back to Cloudflare when configured.
  * Respects the emailEnabled toggle in AdminSettings — if disabled, the email is
  * silently skipped and { skipped: true } is returned instead of throwing.
  * Optional mail passes a `category` (see notificationPreferences.js); it is
@@ -52,24 +52,43 @@ export async function sendEmail({ from = FROM_ADDRESS, to, subject, html, catego
   if (forced && !['cloudflare', 'unosend', 'mailgun'].includes(forced)) {
     throw new Error(`Unknown email provider: ${forced}`);
   }
-  if (forced === 'cloudflare' || (!forced && env.CLOUDFLARE_API_TOKEN)) {
+  if (forced === 'cloudflare') {
     const result = await sendViaCloudflare(message);
     console.log(`[Email] Cloudflare accepted "${subject}": delivered=${result.delivered.length}, queued=${result.queued.length}`);
     return result;
   }
 
-  if (forced !== 'mailgun') {
-    try {
-      return await sendViaUnosend(message);
-    } catch (unosendErr) {
-      if (!isMailgunConfigured()) throw unosendErr;
-      console.warn(`[Email] Unosend failed, falling back to Mailgun: ${unosendErr.message}`);
-    }
+  if (forced === 'mailgun') {
+    const result = await sendViaMailgun(message);
+    console.log(`[Email] Sent via Mailgun: "${subject}" (${result.id})`);
+    return result;
   }
 
-  const result = await sendViaMailgun(message);
-  console.log(`[Email] Sent via Mailgun: "${subject}" (${result.id})`);
-  return result;
+  if (forced === 'unosend') {
+    return sendViaUnosend(message);
+  }
+
+  try {
+    return await sendViaUnosend(message);
+  } catch (unosendErr) {
+    if (!isCloudflareConfigured()) throw unosendErr;
+    console.warn(`[Email] Unosend failed, falling back to Cloudflare: ${unosendErr.message}`);
+    try {
+      const result = await sendViaCloudflare(message);
+      console.log(`[Email] Cloudflare accepted "${subject}": delivered=${result.delivered.length}, queued=${result.queued.length}`);
+      return result;
+    } catch (cloudflareErr) {
+      console.error(`[Email] Cloudflare fallback also failed after Unosend error: ${cloudflareErr.message}`);
+      throw cloudflareErr;
+    }
+  }
+}
+
+function isCloudflareConfigured() {
+  return Boolean(
+    env.CLOUDFLARE_API_TOKEN &&
+    /^[a-f0-9]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID || '')
+  );
 }
 
 async function sendViaCloudflare({ from, to, subject, html }) {
