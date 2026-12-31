@@ -5,6 +5,7 @@ import env from '../../../config/env.js';
 import { createNotification } from '../../notifications/notificationController.js';
 import { sendAccountActivityEmail } from '../../../common/utils/sendAccountActivityEmail.js';
 import { syncRpInBackground } from '../../progression/rpEngine.js';
+import { attachMembershipDisplayPerks } from '../../membership/membershipService.js';
 
 /**
  * POST /api/posts/:id/like
@@ -98,7 +99,7 @@ export async function getLikedPosts(req, res) {
       .sort({ createdAt: -1 })
       .populate({
         path: 'postId',
-        populate: { path: 'userId', select: 'username profilePic badgeType' },
+        populate: { path: 'userId', select: 'username profilePic badgeType accountType role' },
       })
       .lean();
 
@@ -107,6 +108,7 @@ export async function getLikedPosts(req, res) {
       .filter((l) => l.postId)
       .map((l) => ({ ...l.postId, likedAt: l.createdAt }));
 
+    await attachMembershipDisplayPerks(posts);
     return res.json(posts);
   } catch (err) {
     console.error('getLikedPosts error:', err);

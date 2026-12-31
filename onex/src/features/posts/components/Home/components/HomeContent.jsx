@@ -7,7 +7,6 @@ import {
 import { Link } from "react-router-dom";
 
 import LocationSet from "@/shared/components/Location/LocationSet";
-import PromotionPosts from "@/shared/components/Promotion/PromotedPosts";
 import EmptyCategoryLoader from "@/shared/components/Loaders/EmptyCategoryLoader";
 import BrandLoader from "@/shared/components/Loaders/BrandLoader";
 import PostCard from "@/features/posts/components/PostCard";
@@ -1032,12 +1031,6 @@ export default function HomeContent({
         )}
 
         <HomeFilterModal {...filterProps} />
-
-        {FEATURE_FLAGS.ENABLE_PROMOTE_ACCOUNT && (
-          <div className="mt-6">
-            <PromotionPosts />
-          </div>
-        )}
 
         <div className="mb-4 mt-6">
           <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">

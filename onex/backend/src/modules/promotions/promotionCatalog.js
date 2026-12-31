@@ -1,4 +1,4 @@
-// Server-side source of truth for credit prices. Labels must match SiteDiscount TIER_LABELS.
+// Server-side source of truth for promotion credit prices.
 export const PROMOTION_TIERS = {
   "promo-1w": { id: "promo-1w", label: "1 Week Promotion", credits: 250, days: 7, verified: false },
   "promo-2w": { id: "promo-2w", label: "2 Weeks Promotion", credits: 425, days: 14, verified: false },
@@ -26,6 +26,3 @@ export const PROMOTION_TIERS = {
 };
 
 export const BLUE_BADGE_MONTHLY_CREDITS = PROMOTION_TIERS["blue-badge"].credits;
-
-export const applyDiscountPercent = (credits, percent) =>
-  Math.max(0, Math.round(credits * (1 - (Number(percent) || 0) / 100)));

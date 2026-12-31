@@ -5,7 +5,11 @@ import mongoose from 'mongoose';
 import User from '../src/models/User.js';
 import Membership from '../src/models/Membership.js';
 import progressionRoutes from '../src/modules/progression/routes.js';
-import { setProgressionColor, getUserPerks } from '../src/modules/membership/membershipService.js';
+import {
+  attachMembershipDisplayPerks,
+  setProgressionColor,
+  getUserPerks,
+} from '../src/modules/membership/membershipService.js';
 import { MEMBERSHIP_TIERS } from '../src/modules/membership/membershipCatalog.js';
 
 const app = express();
@@ -67,6 +71,38 @@ test('Elite members get gradients too', async () => {
   const user = await makeUser('elite');
   await joinTier(user._id, 'Elite');
   expect((await setProgressionColor(user, 'seascape')).ok).toBe(true);
+});
+
+test('Premium membership grants a blue badge without the Elite post-card styling', async () => {
+  const user = await makeUser('premium-badge');
+  await joinTier(user._id, 'Premium');
+  const post = { userId: { _id: user._id, role: 'user', accountType: 'provider' } };
+
+  await attachMembershipDisplayPerks([post]);
+
+  expect(post.userId.membershipPerks).toEqual({
+    promotionBadge: true,
+    promotionCardStyle: false,
+  });
+});
+
+test('Elite membership grants blue post-card styling only while its membership is live', async () => {
+  const user = await makeUser('elite-card-style');
+  const membership = await joinTier(user._id, 'Elite');
+  const post = { userId: { _id: user._id, role: 'user', accountType: 'provider' } };
+
+  await attachMembershipDisplayPerks([post]);
+  expect(post.userId.membershipPerks).toEqual({
+    promotionBadge: true,
+    promotionCardStyle: true,
+  });
+
+  await Membership.updateOne({ _id: membership._id }, { $set: { renewsAt: new Date(Date.now() - 1000) } });
+  await attachMembershipDisplayPerks([post]);
+  expect(post.userId.membershipPerks).toEqual({
+    promotionBadge: false,
+    promotionCardStyle: false,
+  });
 });
 
 test('admins can use every ring color', async () => {

@@ -8,9 +8,17 @@ import { getLiveMembership } from '../membership/membershipService.js';
 import { MEMBERSHIP_TIERS } from '../membership/membershipCatalog.js';
 
 // Tier name for profiles whose plan includes the profile badge perk, else ''.
-const badgeTierFor = async (userId) => {
-  const membership = await getLiveMembership(userId);
-  return membership && MEMBERSHIP_TIERS[membership.tier]?.perks.profileBadge ? membership.tier : '';
+const publicMembershipPresentation = async (user) => {
+  const membership = await getLiveMembership(user._id);
+  const perks = membership ? MEMBERSHIP_TIERS[membership.tier]?.perks : null;
+  const isProvider = user.role !== 'admin' && user.accountType !== 'client';
+  const promotionBadge = Boolean(isProvider && perks?.promotionBadge);
+  const promotionCardStyle = Boolean(isProvider && perks?.promotionCardStyle);
+  return {
+    membershipTier: perks?.profileBadge ? membership.tier : '',
+    badgeType: promotionBadge ? 'blue' : user.badgeType || '',
+    membershipPerks: { promotionBadge, promotionCardStyle },
+  };
 };
 
 const router = express.Router();
@@ -176,7 +184,7 @@ router.get('/id/:userId', async (req, res) => {
     if (!user) return res.status(404).json({ error: 'User not found' });
     const profile = applyContactMask(user.toObject());
     if (!profile.showLastActive) delete profile.lastActiveAt;
-    return res.status(200).json({ ...profile, membershipTier: await badgeTierFor(user._id) });
+    return res.status(200).json({ ...profile, ...(await publicMembershipPresentation(profile)) });
   } catch (err) {
     console.error('❌ Failed to fetch user by id', err);
     return res.status(500).json({ error: 'Failed to fetch user' });
@@ -198,7 +206,7 @@ router.get('/:username', async (req, res) => {
     }
     const profile = applyContactMask(user.toObject());
     if (!profile.showLastActive) delete profile.lastActiveAt;
-    return res.status(200).json(profile);
+    return res.status(200).json({ ...profile, ...(await publicMembershipPresentation(profile)) });
   } catch (err) {
     console.error('❌ Failed to fetch user by username', err);
     return res.status(500).json({ error: 'Failed to fetch user' });

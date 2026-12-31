@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import Logo from "@/assets/logos/ten-logo.svg";
+import Logo from "@/assets/logos/ten-logo-white.jpg";
 import Partners from "/fantome.png";
 
 const headingClass =
@@ -73,10 +73,11 @@ export default function Footer() {
             <Link to="/membership" className={linkClass}>
               Membership
             </Link>
-            
+            {/** 
             <Link to="/promote" className={linkClass}>
               Promote Account
             </Link>
+            */}
 
             <Link to="/locations" className={linkClass}>
               Browse by Location

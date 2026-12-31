@@ -7,6 +7,7 @@ import CreditTransaction from '../../models/CreditTransaction.js';
 import { authMiddleware } from '../../common/middleware/authMiddleware.js';
 import { awardCredits, dayKey, getEarnOverview } from './creditEarnService.js';
 import { createNotification } from '../notifications/notificationController.js';
+import { getActiveDiscounts, withCreditPackageDiscounts } from '../discounts/discountService.js';
 
 const router = express.Router();
 
@@ -17,7 +18,8 @@ router.get('/packages', async (req, res) => {
       .find({ isActive: true })
       .sort({ sortOrder: 1, createdAt: 1 })
       .lean();
-    res.json(packages);
+    const discounts = await getActiveDiscounts();
+    res.json(withCreditPackageDiscounts(packages, discounts));
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch packages' });
   }

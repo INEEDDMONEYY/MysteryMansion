@@ -658,6 +658,14 @@ export default function UserProfileHeader({
 
   const isClient =
     !isAdmin && user?.accountType === "client";
+  const membershipPerkActive = membership.active && (
+    membership.status === "grace"
+      ? new Date(membership.graceEndsAt).getTime() > Date.now()
+      : new Date(membership.renewsAt).getTime() > Date.now()
+  );
+  const displayBadgeType = isOwner && membershipPerkActive && membership.perks?.promotionBadge
+    ? "blue"
+    : user?.badgeType || "";
 
   // Providers cannot message other providers; the profile Message button is hidden for that pair.
   const viewerIsProvider =
@@ -963,27 +971,27 @@ export default function UserProfileHeader({
                   ) : !isClient ? (
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold leading-none sm:text-xs ${
-                        user.badgeType === "blue"
+                        displayBadgeType === "blue"
                           ? "bg-blue-600 text-white"
-                          : user.badgeType === "pink"
+                          : displayBadgeType === "pink"
                             ? "bg-pink-500 text-white"
                             : "bg-gray-700 text-gray-400"
                       }`}
                       aria-label={
-                        user.badgeType === "blue"
+                        displayBadgeType === "blue"
                           ? "Verified"
-                          : user.badgeType === "pink"
+                          : displayBadgeType === "pink"
                             ? "Promo Badge"
                             : "Unverified"
                       }
                     >
                       <CheckCircle2 size={13} />
 
-                      {user.badgeType === "blue" && "Verified"}
-                      {user.badgeType === "pink" && "Promo"}
+                      {displayBadgeType === "blue" && "Verified"}
+                      {displayBadgeType === "pink" && "Promo"}
 
-                      {user.badgeType !== "blue" &&
-                        user.badgeType !== "pink" &&
+                      {displayBadgeType !== "blue" &&
+                        displayBadgeType !== "pink" &&
                         "Unverified"}
                     </span>
                   ) : null}

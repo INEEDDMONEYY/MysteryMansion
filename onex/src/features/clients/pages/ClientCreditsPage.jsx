@@ -57,6 +57,17 @@ function PackageCard({ pkg, onSelect, selected }) {
       <p className="mt-2 text-2xl font-extrabold leading-none text-black">
         {fmt(pkg.priceCents)}
       </p>
+      {pkg.discountPercent > 0 && (
+        <div className="mt-1 flex items-center gap-2 text-xs">
+          <span className="text-gray-500 line-through">{fmt(pkg.originalPriceCents)}</span>
+          <span className="font-semibold text-green-700">{pkg.discountPercent}% off</span>
+        </div>
+      )}
+      {pkg.discountExpiresAt && (
+        <p className="mt-1 text-xs text-gray-500">
+          Discount through {new Date(pkg.discountExpiresAt).toLocaleDateString()}
+        </p>
+      )}
 
       <div className="mt-2 flex items-center gap-1.5">
         <Coins size={13} className="text-black" />
@@ -319,7 +330,18 @@ export default function ClientCreditsPage() {
   useEffect(() => {
     if (loadingData || prefilledRef.current) return;
 
+    const wantedPackageId = searchParams.get("packageId");
     const wanted = Number(searchParams.get("credits"));
+
+    if (wantedPackageId) {
+      prefilledRef.current = true;
+      const packageMatch = packages.find((pkg) => String(pkg._id) === wantedPackageId);
+      if (packageMatch) {
+        handleSelectPackage(packageMatch);
+      }
+      setSearchParams({}, { replace: true });
+      return;
+    }
 
     if (!Number.isInteger(wanted) || wanted < 1 || wanted > 10000) return;
 
@@ -384,7 +406,7 @@ export default function ClientCreditsPage() {
     setSelectedPkg(pkg);
     setAmount(String(pkg.credits));
     setNote(
-      `Requesting ${pkg.credits} credits — ${pkg.name} package (${fmt(pkg.priceCents)}). `
+      `Requesting ${pkg.credits} credits — ${pkg.name} package (${pkg.discountPercent ? `${pkg.discountPercent}% discount; ` : ''}${fmt(pkg.priceCents)}${pkg.discountPercent ? `, regular price ${fmt(pkg.originalPriceCents)}` : ''}). `
     );
     setError("");
     setSuccess("");

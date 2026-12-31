@@ -18,7 +18,7 @@ export default function CreditPackagesGrid({ packages = [] }) {
     <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {packages.map((pack, index) => (
         <CreditPackageCard
-          key={pack.id}
+          key={pack._id || pack.id}
           pack={pack}
           index={index}
         />

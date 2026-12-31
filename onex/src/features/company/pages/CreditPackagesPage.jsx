@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Info, ShieldCheck } from "lucide-react";
 
 import { setPublicPageSEO } from "@/shared/utils/seo";
+import api from "@/shared/utils/api";
 
 import {
   CreditPackagesHero,
@@ -13,10 +14,17 @@ import {
 import { creditPackagesPageData } from "../components/credits/data/creditPackagesPageData";
 
 export default function CreditPackagesPage() {
-  const { hero, packages, information, cta } = creditPackagesPageData;
+  const { hero, information, cta } = creditPackagesPageData;
+  const [packages, setPackages] = useState(null);
+  const [packageError, setPackageError] = useState("");
 
   useEffect(() => {
     setPublicPageSEO("/credit-packages");
+    api.get("/credits/packages")
+      .then(({ data }) => setPackages(Array.isArray(data) ? data : []))
+      .catch((error) => {
+        setPackageError(error?.response?.data?.error || "Credit packages could not be loaded.");
+      });
   }, []);
 
   return (
@@ -51,7 +59,15 @@ export default function CreditPackagesPage() {
               </p>
             </motion.div>
 
-            <CreditPackagesGrid packages={packages} />
+            {packages === null ? (
+              <p role="status" className="text-center text-sm text-neutral-400">
+                Loading packages…
+              </p>
+            ) : packageError ? (
+              <p role="alert" className="text-center text-sm text-red-300">{packageError}</p>
+            ) : (
+              <CreditPackagesGrid packages={packages} />
+            )}
 
             <div className="mt-8 flex items-start gap-3 rounded-xl border border-white/10 bg-neutral-900/50 p-4 sm:p-5">
               <Info

@@ -39,12 +39,14 @@ export default function MembershipPlans() {
 
   const dashboardBase = user?.accountType === "client" ? "/client" : "/user";
   const currentIndex = membership.active ? TIER_ORDER.indexOf(membership.tier) : -1;
+  const getUpgradeCost = (plan) =>
+    Math.max(0, plan.monthlyCoinCost - membership.plan.monthlyCoinCost);
 
   const startPurchase = (plan) => {
     setError("");
 
     if (membership.active) {
-      const cost = plan.monthlyCoinCost - membership.plan.monthlyCoinCost;
+      const cost = getUpgradeCost(plan);
       setConfirm({ plan, cost, upgrade: true });
     } else {
       setConfirm({ plan, cost: plan.monthlyCoinCost, upgrade: false });
@@ -104,7 +106,7 @@ export default function MembershipPlans() {
         return <button type="button" disabled className={mutedButtonClass}>Below your current plan</button>;
       }
 
-      const cost = plan.monthlyCoinCost - membership.plan.monthlyCoinCost;
+      const cost = getUpgradeCost(plan);
 
       return membership.balance < cost ? (
         <Link to={`${dashboardBase}/credits`} className={buttonClass}>
@@ -183,7 +185,9 @@ export default function MembershipPlans() {
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {plans.map((plan, index) => (
+            {plans.map((plan, index) => {
+              const hasBluePostStyle = Boolean(plan.perks?.promotionCardStyle);
+              return (
               <motion.article
                 key={plan.id}
                 initial={{ opacity: 0, y: 24 }}
@@ -192,7 +196,9 @@ export default function MembershipPlans() {
                 transition={{ duration: 0.45, delay: Math.min(index * 0.08, 0.3) }}
                 whileHover={{ y: -5 }}
                 className={`relative flex h-full flex-col rounded-2xl p-px ${
-                  plan.featured
+                  hasBluePostStyle
+                    ? "bg-gradient-to-br from-blue-300 via-blue-600 to-cyan-300 ring-1 ring-blue-400/40"
+                    : plan.featured
                     ? "bg-gradient-to-br from-fuchsia-400 via-pink-600 to-yellow-300"
                     : "bg-gradient-to-br from-neutral-700 via-neutral-800 to-fuchsia-500/30"
                 }`}
@@ -216,6 +222,18 @@ export default function MembershipPlans() {
                       <span className="text-3xl font-black">{plan.monthlyCoinCost.toLocaleString()}</span>
                     </div>
 
+                    {plan.discountPercent > 0 && (
+                      <div className="mt-1 flex items-center gap-2 text-sm">
+                        <span className="text-neutral-500 line-through">
+                          {plan.baseMonthlyCoinCost.toLocaleString()}
+                        </span>
+                        <span className="font-semibold text-emerald-300">
+                          {plan.discountPercent}% off{plan.discountExpiresAt
+                            ? ` through ${new Date(plan.discountExpiresAt).toLocaleDateString()}`
+                            : ""}
+                        </span>
+                      </div>
+                    )}
                     <p className="mt-1 text-sm text-neutral-500">platform coins per month</p>
                   </div>
 
@@ -239,7 +257,8 @@ export default function MembershipPlans() {
                   </p>
                 </div>
               </motion.article>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -259,7 +278,7 @@ export default function MembershipPlans() {
 
             <p className="mt-2 text-sm leading-6 text-gray-600">
               {confirm.upgrade
-                ? `You pay ${confirm.cost.toLocaleString()} coins now, the difference between plans. Your billing date does not change.`
+                ? `You pay ${confirm.cost.toLocaleString()} coins now, the difference between the currently discounted plan prices. Your billing date does not change.`
                 : `${confirm.cost.toLocaleString()} coins are charged now and again every month. You can stop auto-renew any time from My Membership.`}
             </p>
 

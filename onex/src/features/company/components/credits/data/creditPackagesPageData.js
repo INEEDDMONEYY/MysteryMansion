@@ -15,45 +15,6 @@ export const creditPackagesPageData = {
     },
   },
 
-  packages: [
-  {
-    id: "starter",
-    name: "Starter",
-    price: 3.00,
-    credits: 2000,
-  },
-  {
-    id: "explorer-pack",
-    name: "Explorer Pack",
-    price: 7.00,
-    credits: 3100,
-  },
-  {
-    id: "preferred-pack",
-    name: "Preferred Pack",
-    price: 14.00,
-    credits: 4700,
-  },
-  {
-    id: "vip-pack",
-    name: "VIP Pack",
-    price: 30.00,
-    credits: 8000,
-  },
-  {
-    id: "elite-pack",
-    name: "Elite Pack",
-    price: 40.00,
-    credits: 10000,
-  },
-  {
-    id: "platinum-pack",
-    name: "Platinum Pack",
-    price: 60.00,
-    credits: 14000,
-  },
-],
-
   information: {
     eyebrow: "Before You Choose",
     title: "Understand how your credits work.",

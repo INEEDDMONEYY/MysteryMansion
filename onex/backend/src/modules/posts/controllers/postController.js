@@ -18,7 +18,11 @@ import { sendAccountActivityEmail } from '../../../common/utils/sendAccountActiv
 import { uploadBackupCopy } from '../../../common/utils/backupStorage.js';
 import { awardCredits } from '../../credits/creditEarnService.js';
 import { syncRpInBackground } from '../../progression/rpEngine.js';
-import { consumeBoost, notifyBoostApplied } from '../../membership/membershipService.js';
+import {
+  attachMembershipDisplayPerks,
+  consumeBoost,
+  notifyBoostApplied,
+} from '../../membership/membershipService.js';
 import { BOOST_DURATION_MS } from '../../membership/membershipCatalog.js';
 import { orderBoostedFirst } from '../postBoost.js';
 import { detectMediaKind } from '../mediaKind.js';
@@ -34,7 +38,7 @@ const ACCOUNT_GENDER_TO_POST_GENDER = {
 
 // Author fields shown on cards/feeds.
 export const AUTHOR_LIST_FIELDS =
-  'username bio profilePic age availability incallPrice outcallPrice overnightPrice flyOutPrice gender activePromoExpiry createdAt badgeType location';
+  'username bio profilePic age availability incallPrice outcallPrice overnightPrice flyOutPrice gender activePromoExpiry createdAt badgeType location accountType role';
 
 // Post details also show the author's profile details (body type, height, ...).
 // phoneNumber/email are selected only so they can be masked before sending.
@@ -255,7 +259,9 @@ export async function createPost(req, res) {
       select: AUTHOR_LIST_FIELDS,
     });
 
-    res.status(201).json(populatedPost);
+    const responsePost = populatedPost.toObject();
+    await attachMembershipDisplayPerks([responsePost]);
+    res.status(201).json(responsePost);
   } catch (err) {
     console.error('❌ [createPost] Error:', err);
 
@@ -311,7 +317,9 @@ async function saveProfilePost(req, res, { categories, location, gender, hasActi
   }).catch((err) => console.error('❌ Failed to update lastPostAt:', err.message));
 
   const populated = await Post.findById(saved._id).populate({ path: 'userId', select: AUTHOR_LIST_FIELDS });
-  return res.status(201).json(populated.toObject());
+  const responsePost = populated.toObject();
+  await attachMembershipDisplayPerks([responsePost]);
+  return res.status(201).json(responsePost);
 }
 
 // ---------------- Resolve the poster's location ----------------
@@ -433,6 +441,8 @@ export async function getPosts(req, res) {
       .populate({ path: 'userId', select: AUTHOR_LIST_FIELDS })
       .lean();
 
+    await attachMembershipDisplayPerks(posts);
+
     if (req.query.match === 'near' && loc.city) {
       const cityRe = exactMatch(loc.city);
       const local = [];
@@ -458,7 +468,9 @@ export async function getPostById(req, res) {
 
     if (!post) return res.status(404).json({ error: 'Post not found' });
 
-    res.json(stripPrivateAuthorFields(post));
+    const responsePost = stripPrivateAuthorFields(post);
+    await attachMembershipDisplayPerks([responsePost]);
+    res.json(responsePost);
   } catch (err) {
     console.error('❌ [getPostById] Error:', err);
     res.status(500).json({ error: 'Failed to fetch post', details: err.message });
@@ -564,7 +576,9 @@ export async function updatePost(req, res) {
       select: AUTHOR_LIST_FIELDS,
     });
 
-    res.json(updatedPost);
+    const responsePost = updatedPost.toObject();
+    await attachMembershipDisplayPerks([responsePost]);
+    res.json(responsePost);
   } catch (err) {
     if (err?.name === 'ValidationError' || err?.name === 'CastError') {
       return res.status(400).json({ error: err.message });

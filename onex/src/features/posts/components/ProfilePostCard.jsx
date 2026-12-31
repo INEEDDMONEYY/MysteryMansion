@@ -67,6 +67,7 @@ export default function ProfilePostCard({
   post,
   author: authorOverride,
   showBlueBadge = false,
+  showBlueCardStyle = false,
   showPinkBadge = false,
   isOwner = false,
   isDeleting = false,
@@ -188,13 +189,15 @@ export default function ProfilePostCard({
   return (
     <article
       className={`relative w-full overflow-hidden rounded-md p-[1.5px] shadow-md sm:col-span-2 xl:col-span-2 ${
-        preview ? "" : "transition-transform hover:scale-[1.01]"
+        (showBlueCardStyle || (preview && showBlueBadge)) && !preview
+          ? "verified-post-card"
+          : preview ? "" : "transition-transform hover:scale-[1.01]"
       }`}
     >
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 rounded-md ${
-          showBlueBadge
+          showBlueCardStyle || (preview && showBlueBadge)
             ? "bg-gradient-to-r from-blue-700 via-sky-500 to-cyan-400"
             : "bg-gradient-to-r from-pink-500 via-black to-yellow-500"
         }`}

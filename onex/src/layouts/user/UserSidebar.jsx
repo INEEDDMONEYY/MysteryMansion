@@ -41,7 +41,7 @@ export default function UserSidebar({ isOpen, onClose, unreadMessages = 0 }) {
     { to: membership.active ? '/user/membership' : '/membership', label: 'Membership', icon: Crown },
     { to: '/user/referrals', label: 'Referrals', icon: Share2 },
     { to: '/user/reports', label: 'My Reports', icon: Flag },
-    { to: '/promote',          label: 'Promote',        icon: Rocket },
+    //{ to: '/promote',          label: 'Promote',        icon: Rocket },
     { to: '/user/settings',    label: 'Settings',       icon: Cog },
   ].sort((a, b) => a.label.localeCompare(b.label));
 

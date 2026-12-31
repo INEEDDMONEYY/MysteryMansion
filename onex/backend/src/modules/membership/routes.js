@@ -10,6 +10,7 @@ import {
   subscribe,
   upgrade,
 } from './membershipService.js';
+import { bestDiscountDetails, getActiveDiscounts, applyPercentOff } from '../discounts/discountService.js';
 
 const router = express.Router();
 
@@ -28,8 +29,23 @@ const run = (handler) => async (req, res) => {
 };
 
 // Public: plans for the marketing page.
-router.get('/plans', (_req, res) => {
-  res.json(TIER_ORDER.map((id) => serializePlan(MEMBERSHIP_TIERS[id])));
+router.get('/plans', async (_req, res) => {
+  try {
+    const discounts = await getActiveDiscounts();
+    res.json(TIER_ORDER.map((id) => {
+      const plan = MEMBERSHIP_TIERS[id];
+      const discount = bestDiscountDetails(discounts, 'membership', id);
+      return {
+        ...serializePlan(plan),
+        baseMonthlyCoinCost: plan.monthlyCoinCost,
+        monthlyCoinCost: applyPercentOff(plan.monthlyCoinCost, discount.discountPercent),
+        ...discount,
+      };
+    }));
+  } catch (err) {
+    console.error('❌ membership plans route:', err);
+    res.status(500).json({ success: false, error: 'Failed to fetch membership plans.' });
+  }
 });
 
 router.use(authMiddleware);

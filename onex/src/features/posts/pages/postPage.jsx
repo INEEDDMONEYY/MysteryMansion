@@ -1,5 +1,5 @@
 import PostForm from "../components/PostForm";
-import Logo from "@/assets/Logo.png";
+import Logo from "@/assets/logos/ten-logo-white.jpg";
 
 export default function PostPage() {
   return (

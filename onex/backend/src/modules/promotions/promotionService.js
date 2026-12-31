@@ -1,13 +1,11 @@
 import User from "../../models/User.js";
 import Post from "../../models/Post.js";
-import SiteDiscount from "../../models/SiteDiscount.js";
 import { createNotification } from "../notifications/notificationController.js";
 import { notifyIfLowCredits } from "../credits/creditAlerts.js";
 import { sendPromotionEmail } from "../../common/utils/sendPromotionEmail.js";
 import {
   PROMOTION_TIERS,
   BLUE_BADGE_MONTHLY_CREDITS,
-  applyDiscountPercent,
 } from "./promotionCatalog.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -46,17 +44,6 @@ const emailPromo = async (userId, event, tierLabel, detail) => {
   } catch (err) {
     console.error(`❌ Promotion email (${event}) failed:`, err.message);
   }
-};
-
-const getBestDiscountPercent = async (tierLabel, now) => {
-  const discounts = await SiteDiscount.find({
-    active: true,
-    $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
-  }).lean();
-
-  return discounts
-    .filter((d) => !d.targetTiers?.length || d.targetTiers.includes(tierLabel))
-    .reduce((best, d) => Math.max(best, d.discountPercent), 0);
 };
 
 const refundCredits = (userId, amount) =>
@@ -118,8 +105,7 @@ export async function purchaseTier(userId, tierId) {
   }
 
   const now = new Date();
-  const percent = await getBestDiscountPercent(tier.label, now);
-  const cost = applyDiscountPercent(tier.credits, percent);
+  const cost = tier.credits;
 
   const permanentBlue = user.badgeType === "blue" && !user.badgeExpiresAt && !user.badgeAutoRenew;
   const activeSubscription = user.badgeType === "blue" && user.badgeAutoRenew;

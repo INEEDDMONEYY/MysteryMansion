@@ -14,6 +14,9 @@ const formatPrice = (price) =>
 const formatCredits = (credits) =>
   new Intl.NumberFormat("en-US").format(credits);
 
+const getPriceCents = (pack) =>
+  Number.isFinite(pack.priceCents) ? pack.priceCents : Math.round(pack.price * 100);
+
 export default function CreditPackageCard({ pack, index = 0 }) {
   const { user } = useContext(UserContext) || {};
 
@@ -22,8 +25,9 @@ export default function CreditPackageCard({ pack, index = 0 }) {
   const isLoggedIn = Boolean(user?._id);
   const creditsPath = user?.accountType === "client" ? "/client/credits" : "/user/credits";
   const packageHref = isLoggedIn
-    ? `${creditsPath}?credits=${pack.credits}&package=${encodeURIComponent(pack.name)}`
-    : `/signup?package=${encodeURIComponent(pack.id)}`;
+    ? `${creditsPath}?packageId=${encodeURIComponent(pack._id || pack.id)}`
+    : `/signup?package=${encodeURIComponent(pack._id || pack.id)}`;
+  const priceCents = getPriceCents(pack);
 
   return (
     <motion.article
@@ -51,11 +55,24 @@ export default function CreditPackageCard({ pack, index = 0 }) {
 
       <div className="mt-5 flex items-baseline gap-2">
         <span className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
-          {formatPrice(pack.price)}
+          {formatPrice(priceCents / 100)}
         </span>
 
         <span className="text-sm text-neutral-500">USD</span>
       </div>
+      {pack.discountPercent > 0 && (
+        <div className="mt-2 flex items-center gap-2 text-sm">
+          <span className="text-neutral-500 line-through">
+            {formatPrice(pack.originalPriceCents / 100)}
+          </span>
+          <span className="font-semibold text-emerald-300">{pack.discountPercent}% off</span>
+        </div>
+      )}
+      {pack.discountExpiresAt && (
+        <p className="mt-1 text-xs text-neutral-500">
+          Discount through {new Date(pack.discountExpiresAt).toLocaleDateString()}
+        </p>
+      )}
 
       <div className="mt-6 rounded-xl border border-fuchsia-400/20 bg-fuchsia-500/[0.06] p-4">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">

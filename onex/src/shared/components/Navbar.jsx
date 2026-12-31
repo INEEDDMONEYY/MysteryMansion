@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Link, useLocation } from "react-router-dom";
-import Logo from "@/assets/logos/ten-logo.svg";
+import Logo from "@/assets/logos/ten-logo-white.jpg";
 import { FEATURE_FLAGS } from "@/config/featureFlags.js";
 import { useUser } from "@/context/useUser";
 import api from "@/shared/utils/api";

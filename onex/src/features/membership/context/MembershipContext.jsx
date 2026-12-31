@@ -14,6 +14,8 @@ export const NO_PERKS = Object.freeze({
   forumBorderColor: false,
   forumTextColors: [],
   profileBadge: false,
+  promotionBadge: false,
+  promotionCardStyle: false,
   betterSearchFilters: false,
   progressionColors: [],
 });

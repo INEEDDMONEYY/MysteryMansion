@@ -5,13 +5,10 @@ import api from '@/shared/utils/api';
 
 const VALID_PERCENTS = [3, 5, 10, 20, 30, 50, 60, 80, 100];
 
-const TIER_LABELS = [
-  '1 Week Promotion',
-  '2 Weeks Promotion',
-  '2 Weeks Promotion + Verification',
-  '3 Weeks Promotion',
-  '3 Weeks Promotion + Verification',
-  'Blue Badge Verification',
+const MEMBERSHIP_TIERS = ['Standard', 'Premium', 'Elite'];
+const TARGET_TYPES = [
+  { id: 'membership', label: 'Memberships' },
+  { id: 'credit_package', label: 'Credit packages' },
 ];
 
 const PERCENT_COLORS = {
@@ -26,10 +23,18 @@ const PERCENT_COLORS = {
   100: 'bg-red-900 text-red-300',
 };
 
-const EMPTY_FORM = { label: '', discountPercent: '', targetTiers: [], expiresAt: '' };
+const EMPTY_FORM = {
+  label: '',
+  discountPercent: '',
+  appliesTo: ['membership'],
+  targetMembershipTiers: [],
+  targetCreditPackages: [],
+  expiresAt: '',
+};
 
 export default function AdminDiscountsPage() {
   const [discounts, setDiscounts] = useState([]);
+  const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -38,8 +43,12 @@ export default function AdminDiscountsPage() {
   const load = useCallback(async () => {
     try {
       setLoading(true);
-      const { data } = await api.get('/discounts');
-      setDiscounts(data?.data || []);
+      const [discountResponse, packageResponse] = await Promise.all([
+        api.get('/discounts'),
+        api.get('/admin/credit-packages'),
+      ]);
+      setDiscounts(discountResponse.data?.data || []);
+      setPackages(Array.isArray(packageResponse.data) ? packageResponse.data : []);
     } catch {
       setError('Failed to load discounts');
     } finally {
@@ -49,12 +58,21 @@ export default function AdminDiscountsPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  const toggleTier = (tier) => {
-    setForm(f => ({
-      ...f,
-      targetTiers: f.targetTiers.includes(tier)
-        ? f.targetTiers.filter(t => t !== tier)
-        : [...f.targetTiers, tier],
+  const toggleValue = (field, value) => {
+    setForm((current) => ({
+      ...current,
+      [field]: current[field].includes(value)
+        ? current[field].filter((item) => item !== value)
+        : [...current[field], value],
+    }));
+  };
+
+  const toggleTarget = (target) => {
+    setForm((current) => ({
+      ...current,
+      appliesTo: current.appliesTo.includes(target)
+        ? current.appliesTo.filter((item) => item !== target)
+        : [...current.appliesTo, target],
     }));
   };
 
@@ -66,7 +84,9 @@ export default function AdminDiscountsPage() {
       await api.post('/discounts', {
         label: form.label,
         discountPercent: Number(form.discountPercent),
-        targetTiers: form.targetTiers,
+        appliesTo: form.appliesTo,
+        targetMembershipTiers: form.targetMembershipTiers,
+        targetCreditPackages: form.targetCreditPackages,
         expiresAt: form.expiresAt || null,
       });
       setForm(EMPTY_FORM);
@@ -105,8 +125,8 @@ export default function AdminDiscountsPage() {
           <Percent size={18} className="text-pink-400" />
         </div>
         <div>
-          <h1 className="text-lg font-semibold text-white">Promotion Discounts</h1>
-          <p className="text-xs text-neutral-500">Apply percentage discounts to promotion tiers</p>
+          <h1 className="text-lg font-semibold text-white">Discounts</h1>
+          <p className="text-xs text-neutral-500">Discount membership plans and credit packages.</p>
         </div>
       </div>
 
@@ -152,29 +172,78 @@ export default function AdminDiscountsPage() {
             </div>
           </div>
 
-          {/* Tier selection */}
           <div>
-            <label className="block text-xs text-neutral-400 mb-2">
-              Apply to Tiers
-              <span className="ml-1 text-neutral-600">(leave all unchecked = applies to every tier)</span>
-            </label>
+            <label className="block text-xs text-neutral-400 mb-2">Apply discount to *</label>
             <div className="flex flex-wrap gap-2">
-              {TIER_LABELS.map(tier => (
+              {TARGET_TYPES.map(({ id, label }) => (
                 <button
-                  key={tier}
+                  key={id}
                   type="button"
-                  onClick={() => toggleTier(tier)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
-                    form.targetTiers.includes(tier)
+                  aria-pressed={form.appliesTo.includes(id)}
+                  onClick={() => toggleTarget(id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
+                    form.appliesTo.includes(id)
                       ? 'border-pink-500 bg-pink-600/20 text-pink-300'
                       : 'border-neutral-700 bg-neutral-800 text-neutral-400 hover:border-neutral-600'
                   }`}
                 >
-                  <Tag size={10} />
-                  {tier}
+                  {label}
                 </button>
               ))}
             </div>
+            {form.appliesTo.includes('membership') && (
+              <div className="mt-4">
+                <p className="mb-2 text-xs text-neutral-400">
+                  Membership plans <span className="text-neutral-600">(none selected = all)</span>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {MEMBERSHIP_TIERS.map((tier) => (
+                    <button
+                      key={tier}
+                      type="button"
+                      aria-pressed={form.targetMembershipTiers.includes(tier)}
+                      onClick={() => toggleValue('targetMembershipTiers', tier)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
+                        form.targetMembershipTiers.includes(tier)
+                          ? 'border-pink-500 bg-pink-600/20 text-pink-300'
+                          : 'border-neutral-700 bg-neutral-800 text-neutral-400 hover:border-neutral-600'
+                      }`}
+                    >
+                      <Tag size={10} />
+                      {tier}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {form.appliesTo.includes('credit_package') && (
+              <div className="mt-4">
+                <p className="mb-2 text-xs text-neutral-400">
+                  Credit packages <span className="text-neutral-600">(none selected = all packages)</span>
+                </p>
+                {packages.length ? (
+                  <div className="flex flex-wrap gap-2">
+                    {packages.map((creditPackage) => (
+                      <button
+                        key={creditPackage._id}
+                        type="button"
+                        aria-pressed={form.targetCreditPackages.includes(creditPackage._id)}
+                        onClick={() => toggleValue('targetCreditPackages', creditPackage._id)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
+                          form.targetCreditPackages.includes(creditPackage._id)
+                            ? 'border-pink-500 bg-pink-600/20 text-pink-300'
+                            : 'border-neutral-700 bg-neutral-800 text-neutral-400 hover:border-neutral-600'
+                        }`}
+                      >
+                        {creditPackage.name}{creditPackage.isActive ? '' : ' (inactive)'}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-neutral-500">No credit packages exist yet.</p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="sm:w-1/2">
@@ -190,7 +259,7 @@ export default function AdminDiscountsPage() {
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={saving || !form.discountPercent}
+              disabled={saving || !form.discountPercent || !form.appliesTo.length}
               className="flex items-center gap-2 bg-pink-600 hover:bg-pink-700 disabled:opacity-60 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors"
             >
               <Plus size={15} />
@@ -238,15 +307,29 @@ export default function AdminDiscountsPage() {
 
                   <div>
                     <h3 className="text-sm font-semibold text-white">{d.label}</h3>
-                    {d.targetTiers && d.targetTiers.length > 0 ? (
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {d.targetTiers.map(t => (
-                          <span key={t} className="text-[10px] bg-neutral-800 text-neutral-400 px-2 py-0.5 rounded-full">{t}</span>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-[11px] text-neutral-500 mt-1">Applies to all tiers</p>
-                    )}
+                    {(() => {
+                      const appliesTo = d.appliesTo?.length ? d.appliesTo : ['membership'];
+                      const scopes = [];
+                      if (appliesTo.includes('membership')) {
+                        scopes.push(d.targetMembershipTiers?.length
+                          ? d.targetMembershipTiers.join(', ')
+                          : 'All memberships');
+                      }
+                      if (appliesTo.includes('credit_package')) {
+                        const selected = new Set((d.targetCreditPackages || []).map(String));
+                        const names = packages.filter((pkg) => selected.has(String(pkg._id))).map((pkg) => pkg.name);
+                        scopes.push(selected.size ? names.join(', ') : 'All credit packages');
+                      }
+                      return (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {scopes.map((scope) => (
+                            <span key={scope} className="text-[10px] bg-neutral-800 text-neutral-400 px-2 py-0.5 rounded-full">
+                              {scope}
+                            </span>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {d.expiresAt && (

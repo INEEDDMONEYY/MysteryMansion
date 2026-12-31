@@ -8,6 +8,7 @@ import {
   toSlug,
 } from '../../../common/utils/locationIndex.js';
 import { AUTHOR_LIST_FIELDS } from './postController.js';
+import { attachMembershipDisplayPerks } from '../../membership/membershipService.js';
 import { orderBoostedFirst } from '../postBoost.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://topescortnetwork.com').replace(/\/+$/, '');
@@ -82,6 +83,7 @@ export async function getLocation(req, res) {
     const visiblePosts = orderBoostedFirst(posts).filter(
       (post) => post.userId && typeof post.userId === 'object' && post.userId.status !== 'suspended'
     );
+    await attachMembershipDisplayPerks(visiblePosts);
     visiblePosts.forEach((post) => {
       delete post.userId.status;
     });

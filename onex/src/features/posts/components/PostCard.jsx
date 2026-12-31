@@ -196,7 +196,13 @@ export default function PostCard({
 
   const showBlueBadge =
     postBadgeType === "blue" ||
-    userBadgeType === "blue";
+    userBadgeType === "blue" ||
+    Boolean(post?.userId?.membershipPerks?.promotionBadge);
+
+  const showBlueCardStyle =
+    postBadgeType === "blue" ||
+    userBadgeType === "blue" ||
+    Boolean(post?.userId?.membershipPerks?.promotionCardStyle);
 
   const showPinkBadge =
     postBadgeType === "pink" ||
@@ -338,6 +344,7 @@ export default function PostCard({
         post={post}
         isBoosted={isBoosted}
         showBlueBadge={showBlueBadge}
+        showBlueCardStyle={showBlueCardStyle}
         showPinkBadge={showPinkBadge}
         isOwner={isOwner}
         isDeleting={isDeleting}
@@ -351,19 +358,19 @@ export default function PostCard({
   return (
     <article
       className={`relative w-full overflow-hidden rounded-md p-[1.5px] shadow-md [content-visibility:auto] [contain-intrinsic-size:auto_360px] ${
-        showBlueBadge
+        showBlueCardStyle
           ? "verified-post-card"
           : "transition-transform hover:scale-[1.01]"
       }`}
     >
-      {showBlueBadge && (
+      {showBlueCardStyle && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-[-100%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_0deg_at_50%_50%,#93c5fd_0deg,#2563eb_90deg,#1e40af_180deg,#3b82f6_270deg,#93c5fd_360deg)]"
         />
       )}
 
-      {!showBlueBadge && (
+      {!showBlueCardStyle && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-md bg-gradient-to-r from-pink-500 via-black to-yellow-500"
@@ -390,7 +397,7 @@ export default function PostCard({
                   )}
                   controls
                   className={`h-28 w-full rounded-md border object-cover ${
-                    showBlueBadge
+                    showBlueCardStyle
                       ? "border-blue-400"
                       : "border-pink-300"
                   }`}
@@ -413,7 +420,7 @@ export default function PostCard({
                     currentImage + 1
                   }`}
                   className={`h-28 w-full rounded-md border object-cover ${
-                    showBlueBadge
+                    showBlueCardStyle
                       ? "border-blue-400"
                       : "border-pink-300"
                   }`}
@@ -590,7 +597,7 @@ export default function PostCard({
                 src={profilePic}
                 alt={username}
                 className={`h-7 w-7 rounded-full border object-cover sm:h-8 sm:w-8 ${
-                  showBlueBadge
+                  showBlueCardStyle
                     ? "border-blue-400"
                     : "border-pink-300"
                 }`}
