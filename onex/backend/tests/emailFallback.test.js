@@ -44,12 +44,19 @@ test('uses Unosend when it succeeds', async () => {
   const result = await sendEmail(message);
   expect(result).toMatchObject({ provider: 'unosend', id: 'uno_1' });
   expect(global.fetch).toHaveBeenCalledTimes(1);
+  expect(global.fetch.mock.calls[0][0]).toBe('https://api.unosend.co/emails');
+  expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({
+    from: 'TopEscortNetwork <no-reply@topescortnetwork.com>',
+    to: [message.to],
+    subject: message.subject,
+    html: message.html,
+  });
 });
 
 test('falls back to Cloudflare when Unosend errors', async () => {
   const cfResult = { delivered: [message.to], queued: [], permanent_bounces: [] };
   global.fetch = jest.fn(async (url) => (String(url).includes('unosend')
-    ? json(503, { error: 'down' })
+    ? json(404, { error: 'not found' })
     : json(200, { success: true, result: cfResult })));
 
   const result = await sendEmail(message);
@@ -98,7 +105,7 @@ test('successful Unosend remains primary when Cloudflare is configured', async (
   global.fetch = jest.fn(async () => json(200, { id: 'uno_primary' }));
   await expect(sendEmail(message)).resolves.toMatchObject({ provider: 'unosend', id: 'uno_primary' });
   expect(global.fetch).toHaveBeenCalledTimes(1);
-  expect(String(global.fetch.mock.calls[0][0])).toContain('unosend');
+  expect(global.fetch.mock.calls[0][0]).toBe('https://api.unosend.co/emails');
 });
 
 test('surfaces Cloudflare failure when both providers fail', async () => {

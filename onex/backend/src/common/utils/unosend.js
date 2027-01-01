@@ -3,7 +3,7 @@ import env from '../../config/env.js';
 import AdminSettings from '../../models/AdminSettings.js';
 import { isEmailCategoryAllowed } from './notificationPreferences.js';
 
-const UNOSEND_API_URL = 'https://api.unosend.co/v1/emails';
+const UNOSEND_API_URL = 'https://api.unosend.co/emails';
 const PROVIDER_TIMEOUT_MS = 10_000;
 export const FROM_ADDRESS = 'TopEscortNetwork <no-reply@topescortnetwork.com>';
 
